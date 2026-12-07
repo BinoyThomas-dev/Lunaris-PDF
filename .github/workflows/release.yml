@@ -25,12 +25,15 @@ jobs:
         run: dotnet publish src/LunarisPDF/LunarisPDF.csproj -c Release -r win-x64 --self-contained true -o dist/LunarisPDF-Portable
 
       - name: Optional Authenticode Sign (LunarisPDF.exe)
-        if: ${{ secrets.CODESIGN_PFX_BASE64 != '' }}
         shell: pwsh
         env:
           PFX_B64: ${{ secrets.CODESIGN_PFX_BASE64 }}
           PFX_PASS: ${{ secrets.CODESIGN_PASSWORD }}
         run: |
+          if ([string]::IsNullOrWhiteSpace($env:PFX_B64)) {
+            Write-Host "No code-signing secret set; skipping signing."
+            exit 0
+          }
           [IO.File]::WriteAllBytes("codesign.pfx", [Convert]::FromBase64String($env:PFX_B64))
           $signtool = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe" | Select-Object -Last 1 -ExpandProperty FullName
           & $signtool sign /f codesign.pfx /p $env:PFX_PASS /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 dist/LunarisPDF-Portable/LunarisPDF.exe
@@ -52,11 +55,15 @@ jobs:
           & $iscc installer/LunarisPDF.iss
 
       - name: Optional Authenticode Sign (Setup Installer)
-        if: ${{ secrets.CODESIGN_PFX_BASE64 != '' }}
         shell: pwsh
         env:
+          PFX_B64: ${{ secrets.CODESIGN_PFX_BASE64 }}
           PFX_PASS: ${{ secrets.CODESIGN_PASSWORD }}
         run: |
+          if ([string]::IsNullOrWhiteSpace($env:PFX_B64) -or -not (Test-Path "codesign.pfx")) {
+            Write-Host "No code-signing secret set; skipping installer signing."
+            exit 0
+          }
           $signtool = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe" | Select-Object -Last 1 -ExpandProperty FullName
           $setupExe = Get-ChildItem dist/installer/LunarisPDF-Setup-*.exe | Select-Object -First 1 -ExpandProperty FullName
           & $signtool sign /f codesign.pfx /p $env:PFX_PASS /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 $setupExe
