@@ -1,0 +1,44 @@
+name: Build & Release Lunaris PDF (Windows)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore & Publish Portable x64
+        run: |
+          dotnet publish src/LunarisPDF/LunarisPDF.csproj -c Release -r win-x64 --self-contained true -o dist/LunarisPDF-Portable
+          Copy-Item install_context_menu.bat dist/LunarisPDF-Portable/
+          Copy-Item uninstall_context_menu.bat dist/LunarisPDF-Portable/
+          Copy-Item LICENSE dist/LunarisPDF-Portable/
+
+      - name: Package Portable ZIP & SHA-256
+        shell: pwsh
+        run: |
+          Compress-Archive -Path dist/LunarisPDF-Portable/* -DestinationPath LunarisPDF-Windows-x64-Portable.zip
+          (Get-FileHash LunarisPDF-Windows-x64-Portable.zip -Algorithm SHA256).Hash | Out-File -Encoding ascii LunarisPDF-Windows-x64-Portable.zip.sha256
+
+      - name: Upload GitHub Release Assets
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            LunarisPDF-Windows-x64-Portable.zip
+            LunarisPDF-Windows-x64-Portable.zip.sha256

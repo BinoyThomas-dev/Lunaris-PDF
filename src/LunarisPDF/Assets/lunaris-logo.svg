@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgGrad" x1="20" y1="20" x2="236" y2="236" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#141B2D"/>
+      <stop offset="100%" stop-color="#0B0F1A"/>
+    </linearGradient>
+    <linearGradient id="moonGrad" x1="64" y1="54" x2="188" y2="196" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E2E8F0"/>
+      <stop offset="55%" stop-color="#93C5FD"/>
+      <stop offset="100%" stop-color="#60A5FA"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="224" height="224" rx="52" fill="url(#bgGrad)" stroke="#1E293B" stroke-width="6"/>
+  <path d="M168 62H96C87.1634 62 80 69.1634 80 78V178C80 186.837 87.1634 194 96 194H160C168.837 194 176 186.837 176 178V86L168 62Z" fill="#1E293B" fill-opacity="0.65" stroke="#334155" stroke-width="4"/>
+  <path d="M148 80C122.595 80 102 100.595 102 126C102 151.405 122.595 172 148 172C160.1 172 171.1 167.3 179.3 159.6C174.1 161.2 168.5 162 162.7 162C136.9 162 116 141.1 116 115.3C116 101.2 122.2 88.6 132.1 80.1C137.1 80 142.5 80 148 80Z" fill="url(#moonGrad)"/>
+  <circle cx="170" cy="96" r="5" fill="#FDE68A"/>
+</svg>
