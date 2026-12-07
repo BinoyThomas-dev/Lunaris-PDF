@@ -1,3 +1,5 @@
+using System.IO;
+using LunarisPDF.Models;
 using PdfSharpCore.Drawing;
 using PdfSharpCore.Pdf;
 using PdfSharpCore.Pdf.IO;
@@ -6,6 +8,22 @@ namespace LunarisPDF.Services;
 
 public sealed class PdfToolsService
 {
+    public PdfMetadataInfo ReadMetadata(string filePath)
+    {
+        var info = new FileInfo(filePath);
+        using var doc = PdfReader.Open(filePath, PdfDocumentOpenMode.InformationOnly);
+        return new PdfMetadataInfo(
+            info.Name,
+            info.FullName,
+            info.Length,
+            doc.PageCount,
+            $"PDF {doc.Version / 10.0:F1}",
+            string.IsNullOrWhiteSpace(doc.Info.Title) ? "(Not set)" : doc.Info.Title,
+            string.IsNullOrWhiteSpace(doc.Info.Author) ? "(Not set)" : doc.Info.Author,
+            string.IsNullOrWhiteSpace(doc.Info.Creator) ? "(Not set)" : doc.Info.Creator,
+            string.IsNullOrWhiteSpace(doc.Info.Subject) ? "(Not set)" : doc.Info.Subject);
+    }
+
     public void MergePdfs(IEnumerable<string> inputPaths, string outputPath)
     {
         using var output = new PdfDocument();
@@ -50,6 +68,75 @@ public sealed class PdfToolsService
             throw new InvalidOperationException("Cannot delete the only remaining page in a PDF.");
 
         doc.Pages.RemoveAt(pageNumberOneBased - 1);
+        doc.Save(outputPath);
+    }
+
+    public void AddTextAnnotation(string inputPath, int pageNumberOneBased, string text, double fontSize, string colorName, string positionPreset, string outputPath)
+    {
+        using var doc = PdfReader.Open(inputPath, PdfDocumentOpenMode.Modify);
+        var page = doc.Pages[pageNumberOneBased - 1];
+        using var gfx = XGraphics.FromPdfPage(page, XGraphicsPdfPageOptions.Append);
+
+        var font = new XFont("Arial", Math.Clamp(fontSize, 8, 48), XFontStyle.Regular);
+        XBrush brush = colorName switch
+        {
+            "Blue" => XBrushes.RoyalBlue,
+            "Red" => XBrushes.Crimson,
+            "Dark Gray" => XBrushes.DimGray,
+            _ => XBrushes.Black
+        };
+
+        double y = positionPreset switch
+        {
+            "Top" => 44,
+            "Bottom" => page.Height - 54,
+            _ => page.Height / 2
+        };
+
+        var rect = new XRect(48, y, page.Width - 96, 80);
+        gfx.DrawString(text, font, brush, rect, XStringFormats.TopLeft);
+        doc.Save(outputPath);
+    }
+
+    public void AddHighlightBand(string inputPath, int pageNumberOneBased, double verticalPercentFromTop, double heightPoints, string colorName, string outputPath)
+    {
+        using var doc = PdfReader.Open(inputPath, PdfDocumentOpenMode.Modify);
+        var page = doc.Pages[pageNumberOneBased - 1];
+        using var gfx = XGraphics.FromPdfPage(page, XGraphicsPdfPageOptions.Append);
+
+        var color = colorName switch
+        {
+            "Green" => XColor.FromArgb(85, 74, 222, 128),
+            "Blue" => XColor.FromArgb(85, 96, 165, 250),
+            "Pink" => XColor.FromArgb(85, 244, 114, 182),
+            _ => XColor.FromArgb(95, 250, 204, 21) // Classic Adobe Yellow
+        };
+
+        double y = Math.Clamp(verticalPercentFromTop / 100.0, 0.05, 0.90) * page.Height;
+        double h = Math.Clamp(heightPoints, 12, 120);
+        gfx.DrawRectangle(new XSolidBrush(color), new XRect(42, y, page.Width - 84, h));
+        doc.Save(outputPath);
+    }
+
+    public void AddStickyNote(string inputPath, int pageNumberOneBased, string author, string noteText, string corner, string outputPath)
+    {
+        using var doc = PdfReader.Open(inputPath, PdfDocumentOpenMode.Modify);
+        var page = doc.Pages[pageNumberOneBased - 1];
+        using var gfx = XGraphics.FromPdfPage(page, XGraphicsPdfPageOptions.Append);
+
+        double boxW = 210;
+        double boxH = 74;
+        double x = corner.Contains("Right") ? page.Width - boxW - 32 : 32;
+        double y = corner.Contains("Bottom") ? page.Height - boxH - 42 : 36;
+
+        var bg = new XSolidBrush(XColor.FromArgb(235, 254, 249, 195));
+        var border = new XPen(XColor.FromArgb(255, 202, 138, 4), 1.2);
+        gfx.DrawRoundedRectangle(border, bg, x, y, boxW, boxH, 6, 6);
+
+        var headerFont = new XFont("Arial", 8.5, XFontStyle.Bold);
+        var bodyFont = new XFont("Arial", 8.5, XFontStyle.Regular);
+        gfx.DrawString($"Note • {(string.IsNullOrWhiteSpace(author) ? "Lunaris PDF" : author)}", headerFont, XBrushes.SaddleBrown, new XRect(x + 8, y + 6, boxW - 16, 14), XStringFormats.TopLeft);
+        gfx.DrawString(noteText, bodyFont, XBrushes.Black, new XRect(x + 8, y + 22, boxW - 16, boxH - 28), XStringFormats.TopLeft);
         doc.Save(outputPath);
     }
 

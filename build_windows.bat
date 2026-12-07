@@ -1,7 +1,7 @@
 @echo off
 setlocal
 echo ======================================================
-echo   Building Lunaris PDF v1.1.0 (Blue Moon Foundation)
+echo   Building Lunaris PDF v1.2.0 (Blue Moon Foundation)
 echo ======================================================
 dotnet publish src\LunarisPDF\LunarisPDF.csproj ^
   -c Release ^

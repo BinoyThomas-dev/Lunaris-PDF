@@ -11,32 +11,19 @@ public sealed class PdfPrintService
 {
     public void PrintDocumentInteractive(string filePath, bool inkSaverGrayscale = false)
     {
-        using var printDialog = new System.Windows.Forms.PrintDialog
-        {
-            AllowSomePages = true,
-            UseEXDialog = true
-        };
-
+        using var printDialog = new System.Windows.Forms.PrintDialog { AllowSomePages = true, UseEXDialog = true };
         using var printDoc = BuildPrintDocument(filePath, inkSaverGrayscale);
         printDialog.Document = printDoc;
-
         if (printDialog.ShowDialog() == System.Windows.Forms.DialogResult.OK)
-        {
             printDoc.Print();
-        }
     }
 
     public void PrintToPdf(string filePath, string outputPdfPath, bool inkSaverGrayscale = false)
     {
         using var printDoc = BuildPrintDocument(filePath, inkSaverGrayscale);
         printDoc.PrinterSettings.PrinterName = "Microsoft Print to PDF";
-
         if (!printDoc.PrinterSettings.IsValid)
-        {
-            throw new InvalidOperationException(
-                "Windows 'Microsoft Print to PDF' printer is not enabled on this PC. " +
-                "Use Tools -> Optimize PDF or Extract Pages to export directly.");
-        }
+            throw new InvalidOperationException("Windows 'Microsoft Print to PDF' printer is not enabled on this PC.");
 
         printDoc.PrinterSettings.PrintToFile = true;
         printDoc.PrinterSettings.PrintFileName = outputPdfPath;

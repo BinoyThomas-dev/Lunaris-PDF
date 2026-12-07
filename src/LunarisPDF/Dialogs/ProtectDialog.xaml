@@ -16,10 +16,8 @@
         <StackPanel Grid.Row="1">
             <TextBlock Text="Open Password" FontSize="12" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4"/>
             <PasswordBox x:Name="PassBox" Style="{StaticResource ModernPasswordBox}" Margin="0,0,0,10"/>
-
             <TextBlock Text="Confirm Password" FontSize="12" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4"/>
             <PasswordBox x:Name="ConfirmBox" Style="{StaticResource ModernPasswordBox}" Margin="0,0,0,14"/>
-
             <CheckBox x:Name="ChkAllowPrint" Content="Allow printing" IsChecked="True" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
             <CheckBox x:Name="ChkAllowCopy" Content="Allow copying text &amp; images" IsChecked="False" Foreground="{StaticResource TextPrimaryBrush}"/>
         </StackPanel>

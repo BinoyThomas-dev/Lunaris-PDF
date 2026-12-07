@@ -21,11 +21,21 @@ public sealed class DocumentSessionItem
 public sealed class AppSettings
 {
     public ReadingMode ReadingMode { get; set; } = ReadingMode.Daylight;
+    public bool TwoPageView { get; set; } = false;
     public bool ShowThumbnails { get; set; } = true;
     public bool ShowToolsPanel { get; set; } = true;
     public bool AutoCheckUpdates { get; set; } = true;
+    public bool RestoreSessionOnStartup { get; set; } = true;
     public string LastSeenVersion { get; set; } = string.Empty;
+    public List<string> RecentFiles { get; set; } = new();
     public List<DocumentSessionItem> LastOpenTabs { get; set; } = new();
+
+    public void RecordRecentFile(string filePath)
+    {
+        RecentFiles.RemoveAll(f => f.Equals(filePath, StringComparison.OrdinalIgnoreCase));
+        RecentFiles.Insert(0, filePath);
+        if (RecentFiles.Count > 12) RecentFiles.RemoveRange(12, RecentFiles.Count - 12);
+    }
 
     private static string SettingsPath
     {
@@ -60,10 +70,7 @@ public sealed class AppSettings
                 return JsonSerializer.Deserialize<AppSettings>(json) ?? new AppSettings();
             }
         }
-        catch
-        {
-            // Fall back to safe defaults
-        }
+        catch { }
         return new AppSettings();
     }
 
@@ -74,10 +81,7 @@ public sealed class AppSettings
             string json = JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true });
             File.WriteAllText(SettingsPath, json);
         }
-        catch
-        {
-            // Ignore write failure on read-only media
-        }
+        catch { }
     }
 }
 
@@ -90,3 +94,14 @@ public sealed class DocumentTabState
     public int CurrentPage { get; set; } = 1;
     public double Zoom { get; set; } = 1.0;
 }
+
+public sealed record PdfMetadataInfo(
+    string FileName,
+    string FullPath,
+    long FileSizeBytes,
+    int PageCount,
+    string PdfVersion,
+    string Title,
+    string Author,
+    string Creator,
+    string Subject);

@@ -1,0 +1,34 @@
+<Window x:Class="LunarisPDF.Dialogs.HighlightDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Highlight Band — Lunaris PDF" Width="400" Height="280"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Background="{StaticResource BgPrimaryBrush}" Foreground="{StaticResource TextPrimaryBrush}">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Highlight Region on Page" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,12"/>
+
+        <StackPanel Grid.Row="1">
+            <TextBlock Text="Highlight Color" FontSize="12" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4"/>
+            <ComboBox x:Name="ColorCombo" Style="{StaticResource ModernComboBox}" SelectedIndex="0" Margin="0,0,0,12">
+                <ComboBoxItem Content="Yellow"/>
+                <ComboBoxItem Content="Green"/>
+                <ComboBoxItem Content="Blue"/>
+                <ComboBoxItem Content="Pink"/>
+            </ComboBox>
+
+            <TextBlock Text="Vertical Position (% from top of page, 5–90)" FontSize="12" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4"/>
+            <TextBox x:Name="PosBox" Text="25" Style="{StaticResource ModernTextBox}" Margin="0,0,0,10"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Cancel" Style="{StaticResource ToolbarButton}" Click="Cancel_Click" Margin="0,0,8,0"/>
+            <Button Content="Apply Highlight..." Style="{StaticResource PrimaryButton}" Click="Confirm_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

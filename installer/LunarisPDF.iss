@@ -1,6 +1,6 @@
-; Inno Setup Script for Lunaris PDF v1.1.0 — Blue Moon Foundation
+; Inno Setup Script for Lunaris PDF v1.2.0 — Blue Moon Foundation
 #define MyAppName "Lunaris PDF"
-#define MyAppVersion "1.1.0"
+#define MyAppVersion "1.2.0"
 #define MyAppPublisher "Blue Moon Foundation"
 #define MyAppURL "https://github.com/BinoyThomas-dev/LunarisPDF"
 #define MyAppExeName "LunarisPDF.exe"
@@ -40,7 +40,7 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: de
 Root: HKA; Subkey: "Software\Classes\.pdf\OpenWithProgids"; ValueType: string; ValueName: "LunarisPDF.Document"; ValueData: ""; Flags: uninsdeletevalue; Tasks: associatepdf
 Root: HKA; Subkey: "Software\Classes\LunarisPDF.Document"; ValueType: string; ValueName: ""; ValueData: "PDF Document (Lunaris PDF)"; Flags: uninsdeletekey; Tasks: associatepdf
 Root: HKA; Subkey: "Software\Classes\LunarisPDF.Document\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"",0"; Flags: uninsdeletekey; Tasks: associatepdf
-Root: HKA; Subkey: "Software\Classes\LunarisPDF.Document\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Tasks: associatepdf
+Root: HKA; Subkey: "Software\Classes\LunarisPDF.Document\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Tasks: associatepdf
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "Launch {#MyAppName}"; Flags: nowait postinstall skipifsilent

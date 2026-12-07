@@ -5,7 +5,7 @@ namespace LunarisPDF;
 
 public partial class App : System.Windows.Application
 {
-    public const string CurrentVersion = "1.1.0";
+    public const string CurrentVersion = "1.2.0";
     public const string PublisherName = "Blue Moon Foundation";
     public const string DeveloperName = "Binoy Thomas";
     public const string RepoUrl = "https://github.com/BinoyThomas-dev/LunarisPDF";
@@ -21,9 +21,7 @@ public partial class App : System.Windows.Application
             foreach (var arg in e.Args)
             {
                 if (File.Exists(arg) && Path.GetExtension(arg).Equals(".pdf", StringComparison.OrdinalIgnoreCase))
-                {
                     mainWindow.OpenPdfFile(arg);
-                }
             }
         }
         else

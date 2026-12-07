@@ -14,20 +14,17 @@
         <StackPanel HorizontalAlignment="Center" Margin="0,0,0,16">
             <Image Source="pack://application:,,,/Assets/lunaris-logo.png" Width="76" Height="76" Margin="0,0,0,10"/>
             <TextBlock Text="Lunaris PDF" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-            <TextBlock x:Name="VersionText" Text="Version 1.1.0" FontSize="13" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+            <TextBlock x:Name="VersionText" Text="Version 1.2.0" FontSize="13" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" Margin="0,2,0,0"/>
         </StackPanel>
 
         <Border Grid.Row="1" Background="{StaticResource BgSurfaceBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Padding="16">
             <StackPanel>
                 <TextBlock Text="Publisher" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
                 <TextBlock Text="Blue Moon Foundation" FontSize="14" FontWeight="SemiBold" Margin="0,1,0,10"/>
-
                 <TextBlock Text="Lead Developer" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
                 <TextBlock Text="Binoy Thomas (@BinoyThomas-dev)" FontSize="14" FontWeight="SemiBold" Margin="0,1,0,10"/>
-
                 <TextBlock Text="Security &amp; License" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
                 <TextBlock Text="MIT Open Source • 100% Local Processing • Zero Telemetry" FontSize="12.5" TextWrapping="Wrap" Margin="0,1,0,12"/>
-
                 <StackPanel Orientation="Horizontal">
                     <Button Content="GitHub Repository" Style="{StaticResource ToolbarButton}" Click="OpenRepo_Click"/>
                     <Button Content="What's New" Style="{StaticResource ToolbarButton}" Click="OpenChangelog_Click"/>

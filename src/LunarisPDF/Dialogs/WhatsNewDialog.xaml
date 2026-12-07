@@ -1,7 +1,7 @@
 <Window x:Class="LunarisPDF.Dialogs.WhatsNewDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="What's New in Lunaris PDF" Width="520" Height="450"
+        Title="What's New in Lunaris PDF" Width="540" Height="470"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
         Background="{StaticResource BgPrimaryBrush}" Foreground="{StaticResource TextPrimaryBrush}">
     <Grid Margin="22">
@@ -14,7 +14,7 @@
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,14">
             <Image Source="pack://application:,,,/Assets/lunaris-logo.png" Width="42" Height="42" Margin="0,0,12,0"/>
             <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="What's New in Lunaris PDF v1.1.0" FontSize="18" FontWeight="SemiBold"/>
+                <TextBlock Text="What's New in Lunaris PDF v1.2.0" FontSize="18" FontWeight="SemiBold"/>
                 <TextBlock Text="Published by Blue Moon Foundation • Developed by Binoy Thomas" FontSize="12" Foreground="{StaticResource TextMutedBrush}"/>
             </StackPanel>
         </StackPanel>
@@ -23,34 +23,31 @@
             <StackPanel>
                 <Border Background="{StaticResource BgSurfaceBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,0,10">
                     <StackPanel>
-                        <TextBlock Text="New Features" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" Margin="0,0,0,6"/>
-                        <TextBlock Text="• Redesigned Adobe-class interface with menu bar, collapsible Search/Pages sidebar, and right-hand Quick Tools panel." TextWrapping="Wrap" Margin="0,0,0,4"/>
-                        <TextBlock Text="• Brand-new Lunaris PDF lunar-page icon across the app, taskbar, and Windows installer." TextWrapping="Wrap" Margin="0,0,0,4"/>
-                        <TextBlock Text="• Automatic GitHub Releases update checker (toggleable anytime in Help)." TextWrapping="Wrap" Margin="0,0,0,4"/>
-                        <TextBlock Text="• First-boot What's New changelog and About section with Blue Moon Foundation &amp; developer credits." TextWrapping="Wrap"/>
+                        <TextBlock Text="Adobe-Style Layout &amp; Reading" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" Margin="0,0,0,6"/>
+                        <TextBlock Text="• New pinned Home tab with Recent Files history and quick-launch tool cards." TextWrapping="Wrap" Margin="0,0,0,4"/>
+                        <TextBlock Text="• Two-Page Facing Spread mode, Fit Width, Fit Page, and Full Screen (F11) view." TextWrapping="Wrap" Margin="0,0,0,4"/>
+                        <TextBlock Text="• Full File / Edit / View / Tools / Window / Help menu bar, Document Properties (Ctrl+D), and Preferences (Ctrl+K)." TextWrapping="Wrap"/>
                     </StackPanel>
                 </Border>
 
                 <Border Background="{StaticResource BgSurfaceBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,0,10">
                     <StackPanel>
-                        <TextBlock Text="Security &amp; Privacy Hardening" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource SuccessBrush}" Margin="0,0,0,6"/>
-                        <TextBlock Text="• Strict PDF header (%PDF-) verification and large-file protection before rendering." TextWrapping="Wrap" Margin="0,0,0,4"/>
-                        <TextBlock Text="• Dedicated masked PasswordBox dialog for PDF encryption with Print/Copy permissions." TextWrapping="Wrap" Margin="0,0,0,4"/>
-                        <TextBlock Text="• Private per-user temp workspace with atomic file replacement and guaranteed cleanup." TextWrapping="Wrap" Margin="0,0,0,4"/>
-                        <TextBlock Text="• HTTPS-only allowlist for update checks and external links; zero active PDF JavaScript execution." TextWrapping="Wrap"/>
+                        <TextBlock Text="New Open-Source Editing &amp; Export Tools" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource SuccessBrush}" Margin="0,0,0,6"/>
+                        <TextBlock Text="• Add Text / Typewriter, Highlight bands, and Sticky Note callouts directly onto PDF pages." TextWrapping="Wrap" Margin="0,0,0,4"/>
+                        <TextBlock Text="• Export all PDF pages to crisp PNG images, extract full document text to .txt, or copy current page text." TextWrapping="Wrap"/>
                     </StackPanel>
                 </Border>
 
                 <Border Background="{StaticResource BgSurfaceBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="14">
                     <StackPanel>
-                        <TextBlock Text="Bug Fixes" FontSize="13.5" FontWeight="SemiBold" Foreground="#FBBF24" Margin="0,0,0,6"/>
-                        <TextBlock Text="• Replaced third-party image encoder with native Windows JPEG compression for faster, license-free PDF optimization." TextWrapping="Wrap" Margin="0,0,0,4"/>
-                        <TextBlock Text="• Added Windows 10/11 Per-Monitor DPI awareness and clean asInvoker manifest." TextWrapping="Wrap"/>
+                        <TextBlock Text="Security &amp; Fixes" FontSize="13.5" FontWeight="SemiBold" Foreground="#FBBF24" Margin="0,0,0,6"/>
+                        <TextBlock Text="• Fixed GitHub Actions release pipeline for automatic signed/unsigned Windows Setup (.exe) builds." TextWrapping="Wrap" Margin="0,0,0,4"/>
+                        <TextBlock Text="• Static bitmap rendering with %PDF- magic-byte validation, masked PasswordBox encryption, and private atomic temp saves." TextWrapping="Wrap"/>
                     </StackPanel>
                 </Border>
             </StackPanel>
         </ScrollViewer>
 
-        <Button Grid.Row="2" Content="Get Started" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Right" Margin="0,14,0,0" Click="Close_Click"/>
+        <Button Grid.Row="2" Content="Continue to Lunaris PDF" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Right" Margin="0,14,0,0" Click="Close_Click"/>
     </Grid>
 </Window>

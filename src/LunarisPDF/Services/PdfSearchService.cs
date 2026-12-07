@@ -1,3 +1,5 @@
+using System.IO;
+using System.Text;
 using UglyToad.PdfPig;
 
 namespace LunarisPDF.Services;
@@ -28,5 +30,25 @@ public sealed class PdfSearchService
             }
         }
         return results;
+    }
+
+    public string GetPageText(string filePath, int pageNumberOneBased)
+    {
+        using var document = PdfDocument.Open(filePath);
+        var page = document.GetPage(pageNumberOneBased);
+        return page.Text ?? string.Empty;
+    }
+
+    public void ExtractAllTextToFile(string filePath, string outputTxtPath)
+    {
+        var sb = new StringBuilder();
+        using var document = PdfDocument.Open(filePath);
+        foreach (var page in document.GetPages())
+        {
+            sb.AppendLine($"=== Page {page.Number} ===");
+            sb.AppendLine(page.Text ?? string.Empty);
+            sb.AppendLine();
+        }
+        File.WriteAllText(outputTxtPath, sb.ToString(), Encoding.UTF8);
     }
 }

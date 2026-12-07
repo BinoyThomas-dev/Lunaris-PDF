@@ -18,14 +18,10 @@
                    Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,0,0,16"/>
 
         <StackPanel Grid.Row="2" VerticalAlignment="Top">
-            <RadioButton x:Name="RbLossless" Content="Lossless Structural (Keep crisp vector text, strip metadata)"
-                         Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,10" IsChecked="True"/>
-            <RadioButton x:Name="RbBalanced" Content="Balanced — 150 DPI (Best for email &amp; office sharing)"
-                         Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,10"/>
-            <RadioButton x:Name="RbScreen" Content="Compact / Screen — 96 DPI (Smallest size for web portals)"
-                         Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,10"/>
-            <RadioButton x:Name="RbPrint" Content="High Quality Print — 300 DPI (Archival scan compression)"
-                         Foreground="{StaticResource TextPrimaryBrush}"/>
+            <RadioButton x:Name="RbLossless" Content="Lossless Structural (Keep crisp vector text, strip metadata)" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,10" IsChecked="True"/>
+            <RadioButton x:Name="RbBalanced" Content="Balanced — 150 DPI (Best for email &amp; office sharing)" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,10"/>
+            <RadioButton x:Name="RbScreen" Content="Compact / Screen — 96 DPI (Smallest size for web portals)" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,10"/>
+            <RadioButton x:Name="RbPrint" Content="High Quality Print — 300 DPI (Archival scan compression)" Foreground="{StaticResource TextPrimaryBrush}"/>
         </StackPanel>
 
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">

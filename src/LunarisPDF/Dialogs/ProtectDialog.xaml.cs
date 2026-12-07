@@ -35,10 +35,5 @@ public partial class ProtectDialog : Window
         DialogResult = true;
     }
 
-    private void Cancel_Click(object sender, RoutedEventArgs e)
-    {
-        PassBox.Clear();
-        ConfirmBox.Clear();
-        DialogResult = false;
-    }
+    private void Cancel_Click(object sender, RoutedEventArgs e) { PassBox.Clear(); ConfirmBox.Clear(); DialogResult = false; }
 }

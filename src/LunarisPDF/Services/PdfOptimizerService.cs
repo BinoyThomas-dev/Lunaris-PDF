@@ -63,7 +63,6 @@ public sealed class PdfOptimizerService
         for (int i = 0; i < input.PageCount; i++)
             output.AddPage(input.Pages[i]);
 
-        // Strip metadata bloat for privacy & compactness
         output.Info.Creator = "Lunaris PDF";
         output.Info.Author = string.Empty;
         output.Info.Subject = string.Empty;
@@ -72,8 +71,7 @@ public sealed class PdfOptimizerService
 
     private static void OptimizeRasterizedJpeg(string inputPath, string outputPath, int maxWidth, int maxHeight, int quality)
     {
-        var jpegCodec = ImageCodecInfo.GetImageEncoders()
-            .First(c => c.FormatID == ImageFormat.Jpeg.Guid);
+        var jpegCodec = ImageCodecInfo.GetImageEncoders().First(c => c.FormatID == ImageFormat.Jpeg.Guid);
         using var encoderParams = new EncoderParameters(1);
         encoderParams.Param[0] = new EncoderParameter(System.Drawing.Imaging.Encoder.Quality, (long)quality);
 

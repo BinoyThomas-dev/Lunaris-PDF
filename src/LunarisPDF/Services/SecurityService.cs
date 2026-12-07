@@ -8,7 +8,7 @@ public sealed record PdfValidationResult(bool IsValid, string Message, bool IsLa
 
 public static class SecurityService
 {
-    private const long LargeFileThresholdBytes = 250L * 1024 * 1024; // 250 MB
+    private const long LargeFileThresholdBytes = 250L * 1024 * 1024;
 
     private static readonly string[] AllowedUrlPrefixes =
     {
@@ -16,9 +16,6 @@ public static class SecurityService
         "https://api.github.com/repos/BinoyThomas-dev/LunarisPDF"
     };
 
-    /// <summary>
-    /// Validates canonical file path, checks file existence, and verifies PDF magic header (%PDF-).
-    /// </summary>
     public static PdfValidationResult ValidatePdfFile(string filePath)
     {
         try
@@ -50,9 +47,6 @@ public static class SecurityService
         }
     }
 
-    /// <summary>
-    /// Creates a private per-user temporary file path (avoiding shared temp races).
-    /// </summary>
     public static string CreatePrivateTempPdfPath()
     {
         string dir = Path.Combine(
@@ -70,10 +64,7 @@ public static class SecurityService
             if (!string.IsNullOrWhiteSpace(path) && File.Exists(path))
                 File.Delete(path);
         }
-        catch
-        {
-            // Ignore locked cleanup failures
-        }
+        catch { }
     }
 
     public static void AtomicReplaceFile(string tempSource, string targetDestination)
@@ -81,23 +72,12 @@ public static class SecurityService
         File.Copy(tempSource, targetDestination, overwrite: true);
     }
 
-    /// <summary>
-    /// Opens only strictly allowlisted HTTPS GitHub URLs to prevent arbitrary URI execution.
-    /// </summary>
     public static void OpenTrustedUrl(string url)
     {
         if (string.IsNullOrWhiteSpace(url)) return;
-        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps)
-            return;
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps) return;
+        if (!AllowedUrlPrefixes.Any(prefix => url.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))) return;
 
-        bool allowed = AllowedUrlPrefixes.Any(prefix =>
-            url.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
-        if (!allowed) return;
-
-        Process.Start(new ProcessStartInfo
-        {
-            FileName = url,
-            UseShellExecute = true
-        });
+        Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true });
     }
 }

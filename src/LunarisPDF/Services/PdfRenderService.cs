@@ -1,3 +1,7 @@
+using System.Drawing;
+using System.Drawing.Imaging;
+using System.IO;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -50,6 +54,30 @@ public sealed class PdfRenderService
         return bitmap;
     }
 
+    public int ExportAllPagesToPng(string filePath, string outputFolder)
+    {
+        Directory.CreateDirectory(outputFolder);
+        string stem = Path.GetFileNameWithoutExtension(filePath);
+        using var docReader = DocLib.Instance.GetDocReader(filePath, new PageDimensions(1654, 2339));
+        int count = docReader.GetPageCount();
+
+        for (int i = 0; i < count; i++)
+        {
+            using var pageReader = docReader.GetPageReader(i);
+            byte[] raw = pageReader.GetImage();
+            int w = pageReader.GetPageWidth();
+            int h = pageReader.GetPageHeight();
+
+            using var bmp = new Bitmap(w, h, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+            var data = bmp.LockBits(new Rectangle(0, 0, w, h), ImageLockMode.WriteOnly, bmp.PixelFormat);
+            Marshal.Copy(raw, 0, data.Scan0, raw.Length);
+            bmp.UnlockBits(data);
+
+            bmp.Save(Path.Combine(outputFolder, $"{stem}_page_{i + 1:D3}.png"), ImageFormat.Png);
+        }
+        return count;
+    }
+
     private static void ApplyReadingFilter(byte[] bgra, ReadingMode mode)
     {
         if (mode == ReadingMode.Daylight) return;
@@ -71,11 +99,9 @@ public sealed class PdfRenderService
                 case ReadingMode.SmartDark:
                     int max = Math.Max(r, Math.Max(g, b));
                     int min = Math.Min(r, Math.Min(g, b));
-                    int sat = max - min;
-                    if (sat < 35)
+                    if (max - min < 35)
                     {
-                        double lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255.0;
-                        double inv = 1.0 - lum;
+                        double inv = 1.0 - (0.299 * r + 0.587 * g + 0.114 * b) / 255.0;
                         bgra[i + 2] = (byte)(20 + inv * 206);
                         bgra[i + 1] = (byte)(26 + inv * 206);
                         bgra[i]     = (byte)(38 + inv * 202);
