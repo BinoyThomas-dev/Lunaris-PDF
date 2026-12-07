@@ -22,13 +22,15 @@ public sealed class AppSettings
 {
     public ReadingMode ReadingMode { get; set; } = ReadingMode.Daylight;
     public bool ShowThumbnails { get; set; } = true;
+    public bool ShowToolsPanel { get; set; } = true;
+    public bool AutoCheckUpdates { get; set; } = true;
+    public string LastSeenVersion { get; set; } = string.Empty;
     public List<DocumentSessionItem> LastOpenTabs { get; set; } = new();
 
     private static string SettingsPath
     {
         get
         {
-            // Portable-first: save beside the executable if writable, otherwise %AppData%
             string portablePath = Path.Combine(AppContext.BaseDirectory, "settings.json");
             try
             {
@@ -60,7 +62,7 @@ public sealed class AppSettings
         }
         catch
         {
-            // Fall back to clean defaults
+            // Fall back to safe defaults
         }
         return new AppSettings();
     }
@@ -83,6 +85,7 @@ public sealed class DocumentTabState
 {
     public string FilePath { get; set; } = string.Empty;
     public string Title => Path.GetFileName(FilePath);
+    public long FileSizeBytes { get; set; }
     public int PageCount { get; set; }
     public int CurrentPage { get; set; } = 1;
     public double Zoom { get; set; } = 1.0;

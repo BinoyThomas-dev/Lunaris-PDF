@@ -4,7 +4,6 @@ using System.Drawing.Printing;
 using System.Runtime.InteropServices;
 using Docnet.Core;
 using Docnet.Core.Models;
-using LunarisPDF.Models;
 
 namespace LunarisPDF.Services;
 

@@ -5,6 +5,12 @@ namespace LunarisPDF;
 
 public partial class App : System.Windows.Application
 {
+    public const string CurrentVersion = "1.1.0";
+    public const string PublisherName = "Blue Moon Foundation";
+    public const string DeveloperName = "Binoy Thomas";
+    public const string RepoUrl = "https://github.com/BinoyThomas-dev/LunarisPDF";
+    public const string ReleasesUrl = "https://github.com/BinoyThomas-dev/LunarisPDF/releases";
+
     private void Application_Startup(object sender, StartupEventArgs e)
     {
         var mainWindow = new MainWindow();
@@ -24,5 +30,7 @@ public partial class App : System.Windows.Application
         {
             mainWindow.RestorePreviousSession();
         }
+
+        mainWindow.RunPostStartupChecks();
     }
 }

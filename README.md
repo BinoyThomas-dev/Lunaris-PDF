@@ -1,51 +1,35 @@
 # Lunaris PDF
 
-**Lightweight, open-source, 100% offline PDF reader & toolkit for Windows.**
+<p align="center">
+  <img src="src/LunarisPDF/Assets/lunaris-logo.png" alt="Lunaris PDF Logo" width="128" />
+</p>
 
-Lunaris PDF brings together instant cold-start reading, a clean Windows 11 Fluent aesthetic, and the practical editing, compression, and Print-to-PDF tools normally locked behind paid subscriptions—with zero accounts, zero telemetry, and zero background services.
+**Lightweight, secure, open-source PDF reader & toolkit for Windows — published by Blue Moon Foundation.**
 
-## Features (v1.0)
+Lunaris PDF pairs a clean, Adobe-grade Windows 11 interface with instant offline PDFium rendering, PDF file size optimization, Print-to-PDF, page organization, signing, and security hardening—without subscriptions, accounts, or telemetry.
 
-- **Fast Tabbed Reader:** Native PDFium rendering (`Docnet.Core`) with smooth zoom, thumbnail sidebar, keyboard navigation, and automatic session restore.
-- **Smart Reading Modes:** Daylight, Sepia, Smart Dark Mode (dark paper with soft contrast), and Ink-Saver preview.
-- **Page Organizer:** Merge multiple PDFs, split/extract page ranges (`1-3, 5, 8-10`), rotate, delete, and convert images to PDF.
-- **PDF File Size Optimizer:** Lossless structural optimization plus image downsampling presets (*Screen 96 DPI*, *Balanced 150 DPI*, *Print 300 DPI*) with exact before/after file size reporting.
-- **Editing & Security:** Stamp transparent PNG signatures, add text watermarks and `Page X of Y` footers, and encrypt PDFs with Open/Owner passwords.
-- **Print & Print-to-PDF:** Native Windows printing plus one-click *Print to PDF* with page range selection and grayscale ink-saver mode.
-- **Full-Text Search:** Offline text indexing and page jump via `PdfPig`.
-- **Portable & Clean Deployment:** Runs from a single folder with zero registry clutter, plus optional user-level Explorer right-click integration and an Inno Setup installer.
+## Highlights (v1.1.0)
 
-## Quick Build on Windows
+- **Clean Professional Interface:** Menu bar, tabbed documents, collapsible Thumbnail & Search sidebar, and an Adobe-style Quick Tools panel with Windows 11 Mica/Dark chrome.
+- **Smart Reading Modes:** Daylight, Sepia, Smart Dark Mode, and Ink-Saver grayscale preview.
+- **Complete PDF Toolkit:** Merge, Split/Extract, Rotate, Delete, Watermark & Page Numbers, Transparent PNG Signature Stamp, Masked Password Protection, and Images-to-PDF.
+- **PDF File Size Optimizer:** Lossless structural optimization plus 96 / 150 / 300 DPI compression presets using native Windows JPEG encoding with exact before/after savings.
+- **Print & Print-to-PDF:** Native Windows printing and one-click Print-to-PDF with optional Ink-Saver mode.
+- **Auto-Update & First-Boot Changelog:** Optional HTTPS GitHub Releases update checker plus an automatic "What's New" dialog whenever you update to a new version.
+- **Hardened Security:** Static bitmap rendering (no PDF JavaScript, XFA, or external link auto-fetching), PDF magic-byte validation, atomic private temp files, and masked password handling. See [SECURITY.md](SECURITY.md).
 
-### Prerequisites
-- Windows 10 or Windows 11 (x64)
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+## Publisher & Credits
 
-### One-Click Build
+- **Publisher:** Blue Moon Foundation
+- **Lead Developer:** Binoy Thomas ([@BinoyThomas-dev](https://github.com/BinoyThomas-dev))
+- **License:** MIT License
+
+## Build Locally on Windows
+
+Requires Windows 10/11 (x64) and [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0):
+
 ```bat
 build_windows.bat
 ```
-This publishes a self-contained portable build to `dist\LunarisPDF-Portable\`.
 
-### Optional Explorer Context Menu (No Admin Required)
-```bat
-install_context_menu.bat
-```
-Adds **"Open with Lunaris PDF"** to `.pdf` right-click menus in Windows Explorer under `HKCU`. Remove anytime with `uninstall_context_menu.bat`.
-
-## Automated GitHub Releases
-
-Push a version tag (e.g., `git tag v1.0.0 && git push origin v1.0.0`) to trigger `.github/workflows/release.yml`, which automatically builds on `windows-latest`, generates SHA-256 checksums, and publishes `LunarisPDF-Windows-x64-Portable.zip`.
-
-## Open-Source Core (100% Permissive Licenses)
-
-| Component | Library | License |
-| :--- | :--- | :--- |
-| PDF Rendering | `Docnet.Core` (PDFium) | MIT / Apache 2.0 |
-| PDF Manipulation & Writing | `PdfSharpCore` | MIT |
-| Text Extraction & Search | `UglyToad.PdfPig` | Apache 2.0 |
-| Image Compression & Conversion | `SixLabors.ImageSharp` | Apache 2.0 |
-
-## License
-
-MIT License — see [LICENSE](LICENSE).
+To eliminate the Windows SmartScreen "Unknown publisher" warning on public releases, see [docs/WINDOWS_SIGNING.md](docs/WINDOWS_SIGNING.md).

@@ -41,7 +41,7 @@ public sealed class PdfOptimizerService
             {
                 OptimizationPreset.Print300Dpi => (2480, 3508, 88),
                 OptimizationPreset.Balanced150Dpi => (1240, 1754, 72),
-                _ => (850, 1200, 56) // Screen96Dpi
+                _ => (850, 1200, 56)
             };
 
             OptimizeRasterizedJpeg(inputPath, outputPath, maxWidth, maxHeight, jpegQuality);
@@ -61,11 +61,12 @@ public sealed class PdfOptimizerService
         output.Options.NoCompression = false;
 
         for (int i = 0; i < input.PageCount; i++)
-        {
             output.AddPage(input.Pages[i]);
-        }
 
+        // Strip metadata bloat for privacy & compactness
         output.Info.Creator = "Lunaris PDF";
+        output.Info.Author = string.Empty;
+        output.Info.Subject = string.Empty;
         output.Save(outputPath);
     }
 
@@ -98,7 +99,7 @@ public sealed class PdfOptimizerService
             byte[] jpegBytes = ms.ToArray();
 
             var page = output.AddPage();
-            page.Width = XUnit.FromPoint(595); // Standard A4 width in points
+            page.Width = XUnit.FromPoint(595);
             page.Height = XUnit.FromPoint(595.0 * h / Math.Max(1, w));
 
             using var gfx = XGraphics.FromPdfPage(page);
@@ -106,6 +107,7 @@ public sealed class PdfOptimizerService
             gfx.DrawImage(xImg, 0, 0, page.Width, page.Height);
         }
 
+        output.Info.Creator = "Lunaris PDF";
         output.Save(outputPath);
     }
 }

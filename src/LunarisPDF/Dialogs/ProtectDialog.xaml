@@ -1,0 +1,32 @@
+<Window x:Class="LunarisPDF.Dialogs.ProtectDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Protect PDF with Password — Lunaris PDF" Width="430" Height="310"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Background="{StaticResource BgPrimaryBrush}" Foreground="{StaticResource TextPrimaryBrush}">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Encrypt &amp; Password Protect PDF" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,14"/>
+
+        <StackPanel Grid.Row="1">
+            <TextBlock Text="Open Password" FontSize="12" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4"/>
+            <PasswordBox x:Name="PassBox" Style="{StaticResource ModernPasswordBox}" Margin="0,0,0,10"/>
+
+            <TextBlock Text="Confirm Password" FontSize="12" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4"/>
+            <PasswordBox x:Name="ConfirmBox" Style="{StaticResource ModernPasswordBox}" Margin="0,0,0,14"/>
+
+            <CheckBox x:Name="ChkAllowPrint" Content="Allow printing" IsChecked="True" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+            <CheckBox x:Name="ChkAllowCopy" Content="Allow copying text &amp; images" IsChecked="False" Foreground="{StaticResource TextPrimaryBrush}"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="Cancel" Style="{StaticResource ToolbarButton}" Click="Cancel_Click" Margin="0,0,8,0"/>
+            <Button Content="Encrypt &amp; Save..." Style="{StaticResource PrimaryButton}" Click="Confirm_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

@@ -69,12 +69,9 @@ public sealed class PdfRenderService
                     break;
 
                 case ReadingMode.SmartDark:
-                    // Soft lunar inversion: remap white paper to #141A26 and black ink to #E2E8F0
-                    // while preserving saturated accent colors where possible.
                     int max = Math.Max(r, Math.Max(g, b));
                     int min = Math.Min(r, Math.Min(g, b));
                     int sat = max - min;
-
                     if (sat < 35)
                     {
                         double lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255.0;
@@ -85,7 +82,6 @@ public sealed class PdfRenderService
                     }
                     else
                     {
-                        // Slightly dim bright colored visuals so they do not glare in dark mode
                         bgra[i + 2] = (byte)(r * 0.88);
                         bgra[i + 1] = (byte)(g * 0.88);
                         bgra[i]     = (byte)(b * 0.90);

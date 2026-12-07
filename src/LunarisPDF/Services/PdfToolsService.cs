@@ -1,7 +1,6 @@
 using PdfSharpCore.Drawing;
 using PdfSharpCore.Pdf;
 using PdfSharpCore.Pdf.IO;
-using PdfSharpCore.Pdf.Security;
 
 namespace LunarisPDF.Services;
 
@@ -14,11 +13,10 @@ public sealed class PdfToolsService
         {
             using var input = PdfReader.Open(path, PdfDocumentOpenMode.Import);
             for (int i = 0; i < input.PageCount; i++)
-            {
                 output.AddPage(input.Pages[i]);
-            }
         }
         output.Options.FlateEncodeMode = PdfFlateEncodeMode.BestCompression;
+        output.Info.Creator = "Lunaris PDF (Blue Moon Foundation)";
         output.Save(outputPath);
     }
 
@@ -31,9 +29,8 @@ public sealed class PdfToolsService
 
         using var output = new PdfDocument();
         foreach (int pageNum in pages)
-        {
             output.AddPage(input.Pages[pageNum - 1]);
-        }
+
         output.Options.FlateEncodeMode = PdfFlateEncodeMode.BestCompression;
         output.Save(outputPath);
     }
@@ -100,7 +97,6 @@ public sealed class PdfToolsService
         double w = xImg.PixelWidth * scale;
         double h = xImg.PixelHeight * scale;
 
-        // Place cleanly at bottom-right signature area
         double x = page.Width - w - 48;
         double y = page.Height - h - 56;
         gfx.DrawImage(xImg, x, y, w, h);
@@ -153,9 +149,7 @@ public sealed class PdfToolsService
                     start = Math.Clamp(start, 1, maxPage);
                     end = Math.Clamp(end, 1, maxPage);
                     if (start <= end)
-                    {
                         for (int p = start; p <= end; p++) result.Add(p);
-                    }
                 }
             }
             else if (int.TryParse(part, out int single) && single >= 1 && single <= maxPage)
