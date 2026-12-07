@@ -1,12 +1,12 @@
+using System.Drawing;
+using System.Drawing.Imaging;
 using System.IO;
+using System.Runtime.InteropServices;
 using Docnet.Core;
 using Docnet.Core.Models;
 using PdfSharpCore.Drawing;
 using PdfSharpCore.Pdf;
 using PdfSharpCore.Pdf.IO;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats.Jpeg;
-using SixLabors.ImageSharp.PixelFormats;
 
 namespace LunarisPDF.Services;
 
@@ -65,13 +65,17 @@ public sealed class PdfOptimizerService
             output.AddPage(input.Pages[i]);
         }
 
-        // Strip redundant metadata bloat
         output.Info.Creator = "Lunaris PDF";
         output.Save(outputPath);
     }
 
     private static void OptimizeRasterizedJpeg(string inputPath, string outputPath, int maxWidth, int maxHeight, int quality)
     {
+        var jpegCodec = ImageCodecInfo.GetImageEncoders()
+            .First(c => c.FormatID == ImageFormat.Jpeg.Guid);
+        using var encoderParams = new EncoderParameters(1);
+        encoderParams.Param[0] = new EncoderParameter(System.Drawing.Imaging.Encoder.Quality, (long)quality);
+
         using var docReader = DocLib.Instance.GetDocReader(inputPath, new PageDimensions(maxWidth, maxHeight));
         using var output = new PdfDocument();
         output.Options.FlateEncodeMode = PdfFlateEncodeMode.BestCompression;
@@ -84,17 +88,21 @@ public sealed class PdfOptimizerService
             int w = pageReader.GetPageWidth();
             int h = pageReader.GetPageHeight();
 
-            using var image = SixLabors.ImageSharp.Image.LoadPixelData<Bgra32>(bgra, w, h);
+            using var bmp = new Bitmap(w, h, PixelFormat.Format32bppArgb);
+            var data = bmp.LockBits(new Rectangle(0, 0, w, h), ImageLockMode.WriteOnly, bmp.PixelFormat);
+            Marshal.Copy(bgra, 0, data.Scan0, bgra.Length);
+            bmp.UnlockBits(data);
+
             using var ms = new MemoryStream();
-            image.Save(ms, new JpegEncoder { Quality = quality });
-            ms.Position = 0;
+            bmp.Save(ms, jpegCodec, encoderParams);
+            byte[] jpegBytes = ms.ToArray();
 
             var page = output.AddPage();
             page.Width = XUnit.FromPoint(595); // Standard A4 width in points
             page.Height = XUnit.FromPoint(595.0 * h / Math.Max(1, w));
 
             using var gfx = XGraphics.FromPdfPage(page);
-            using var xImg = XImage.FromStream(() => new MemoryStream(ms.ToArray()));
+            using var xImg = XImage.FromStream(() => new MemoryStream(jpegBytes));
             gfx.DrawImage(xImg, 0, 0, page.Width, page.Height);
         }
 
