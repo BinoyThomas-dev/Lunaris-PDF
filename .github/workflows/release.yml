@@ -21,24 +21,49 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
-      - name: Restore & Publish Portable x64
+      - name: Publish Portable x64
+        run: dotnet publish src/LunarisPDF/LunarisPDF.csproj -c Release -r win-x64 --self-contained true -o dist/LunarisPDF-Portable
+
+      - name: Stage Helper Scripts & License
+        shell: pwsh
         run: |
-          dotnet publish src/LunarisPDF/LunarisPDF.csproj -c Release -r win-x64 --self-contained true -o dist/LunarisPDF-Portable
           Copy-Item install_context_menu.bat dist/LunarisPDF-Portable/
           Copy-Item uninstall_context_menu.bat dist/LunarisPDF-Portable/
           Copy-Item LICENSE dist/LunarisPDF-Portable/
 
-      - name: Package Portable ZIP & SHA-256
+      - name: Build Windows Setup Installer (Inno Setup)
         shell: pwsh
         run: |
-          Compress-Archive -Path dist/LunarisPDF-Portable/* -DestinationPath LunarisPDF-Windows-x64-Portable.zip
-          (Get-FileHash LunarisPDF-Windows-x64-Portable.zip -Algorithm SHA256).Hash | Out-File -Encoding ascii LunarisPDF-Windows-x64-Portable.zip.sha256
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          & $iscc installer/LunarisPDF.iss
 
-      - name: Upload GitHub Release Assets
+      - name: Package Portable ZIP & SHA-256 Checksums
+        shell: pwsh
+        run: |
+          Compress-Archive -Path dist/LunarisPDF-Portable/* -DestinationPath LunarisPDF-Windows-x64-Portable.zip -Force
+          Copy-Item dist/installer/LunarisPDF-Setup-*.exe .
+          Get-FileHash LunarisPDF-Windows-x64-Portable.zip, LunarisPDF-Setup-*.exe -Algorithm SHA256 |
+            ForEach-Object { "$($_.Hash)  $(Split-Path $_.Path -Leaf)" } |
+            Out-File -Encoding ascii LunarisPDF-SHA256.txt
+
+      - name: Upload Build Artifacts (Always Available in Actions)
+        uses: actions/upload-artifact@v4
+        with:
+          name: LunarisPDF-Windows-x64
+          path: |
+            LunarisPDF-Setup-*.exe
+            LunarisPDF-Windows-x64-Portable.zip
+            LunarisPDF-SHA256.txt
+
+      - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
           files: |
+            LunarisPDF-Setup-*.exe
             LunarisPDF-Windows-x64-Portable.zip
-            LunarisPDF-Windows-x64-Portable.zip.sha256
+            LunarisPDF-SHA256.txt

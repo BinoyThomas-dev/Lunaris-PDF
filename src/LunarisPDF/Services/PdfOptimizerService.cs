@@ -84,7 +84,7 @@ public sealed class PdfOptimizerService
             int w = pageReader.GetPageWidth();
             int h = pageReader.GetPageHeight();
 
-            using var image = Image.LoadPixelData<Bgra32>(bgra, w, h);
+            using var image = SixLabors.ImageSharp.Image.LoadPixelData<Bgra32>(bgra, w, h);
             using var ms = new MemoryStream();
             image.Save(ms, new JpegEncoder { Quality = quality });
             ms.Position = 0;
