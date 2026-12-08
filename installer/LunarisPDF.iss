@@ -1,11 +1,10 @@
 #define MyAppName "Lunaris PDF"
 #ifndef MyAppVersion
-  #define MyAppVersion "1.3.1"
+  #define MyAppVersion "1.3.2"
 #endif
 #define MyAppPublisher "Blue Moon Foundation"
 #define MyAppURL "https://github.com/BinoyThomas-dev/LunarisPDF"
 #define MyAppExeName "LunarisPDF.exe"
-
 
 [Setup]
 AppId={{7B4E2D90-9A11-4F2A-8C31-0E8B5F112C44}
