@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Lunaris PDF" Icon="Assets/lunaris.ico"
-        Width="1400" Height="880" MinWidth="980" MinHeight="640"
+        Width="1420" Height="890" MinWidth="1000" MinHeight="640"
         Background="{StaticResource BgPrimaryBrush}" Foreground="{StaticResource TextPrimaryBrush}"
         AllowDrop="True" Drop="Window_Drop" DragOver="Window_DragOver"
         KeyDown="Window_KeyDown" Closing="Window_Closing">
@@ -10,22 +10,27 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="28"/>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="36"/>
-            <RowDefinition Height="44"/>
+            <RowDefinition Height="38"/>
+            <RowDefinition Height="46"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="26"/>
         </Grid.RowDefinitions>
 
-        <!-- 1. Full Adobe-Style Classic Menu Bar -->
+        <!-- 1. Classic Menu Bar -->
         <Border Grid.Row="0" Background="{StaticResource BgPrimaryBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="6,0">
             <Menu VerticalAlignment="Center">
                 <MenuItem Header="_File">
+                    <MenuItem Header="New PDF from Text..." Click="CreatePdf_Click"/>
                     <MenuItem Header="Open... (Ctrl+O)" Click="Open_Click"/>
                     <MenuItem Header="Save As Copy..." Click="SaveAsCopy_Click"/>
                     <Separator/>
-                    <MenuItem Header="Export Pages to PNG Images..." Click="ExportPng_Click"/>
+                    <MenuItem Header="Compare Two PDFs..." Click="ComparePdfs_Click"/>
+                    <MenuItem Header="Turn Scan into Editable PDF (Offline OCR)..." Click="OcrScan_Click"/>
+                    <MenuItem Header="Create Web Form (.html + PDF)..." Click="WebForm_Click"/>
+                    <Separator/>
+                    <MenuItem Header="Export Pages to PNG..." Click="ExportPng_Click"/>
                     <MenuItem Header="Extract All Text (.txt)..." Click="ExtractText_Click"/>
-                    <MenuItem Header="Create PDF from Images..." Click="ImagesToPdf_Click"/>
+                    <MenuItem Header="Images to PDF..." Click="ImagesToPdf_Click"/>
                     <Separator/>
                     <MenuItem Header="Print to PDF..." Click="PrintToPdf_Click"/>
                     <MenuItem Header="Print... (Ctrl+P)" Click="Print_Click"/>
@@ -38,8 +43,8 @@
                     <MenuItem Header="Find Text... (Ctrl+F)" Click="FocusSearch_Click"/>
                     <MenuItem Header="Copy Current Page Text" Click="CopyPageText_Click"/>
                     <Separator/>
-                    <MenuItem Header="Rotate Page Clockwise (90°)" Click="RotatePage_Click"/>
-                    <MenuItem Header="Rotate Page Counter-Clockwise (-90°)" Click="RotatePageCcw_Click"/>
+                    <MenuItem Header="Rotate Page 90° CW" Click="RotatePage_Click"/>
+                    <MenuItem Header="Rotate Page 90° CCW" Click="RotatePageCcw_Click"/>
                     <MenuItem Header="Delete Current Page" Click="DeletePage_Click"/>
                     <Separator/>
                     <MenuItem Header="Preferences... (Ctrl+K)" Click="Preferences_Click"/>
@@ -51,34 +56,36 @@
                     <MenuItem Header="Fit to Width" Click="FitWidth_Click"/>
                     <MenuItem Header="Fit One Full Page" Click="FitPage_Click"/>
                     <MenuItem Header="Actual Size (100%)" Click="ResetZoom_Click"/>
-                    <MenuItem Header="Zoom In (Ctrl++)" Click="ZoomIn_Click"/>
-                    <MenuItem Header="Zoom Out (Ctrl+-)" Click="ZoomOut_Click"/>
                     <Separator/>
                     <MenuItem Header="Full Screen Mode (F11)" Click="FullScreen_Click"/>
-                    <MenuItem Header="Show / Hide Left Navigation Rail" Click="ToggleSidebar_Click"/>
+                    <MenuItem Header="Show / Hide Left Sidebar" Click="ToggleSidebar_Click"/>
                     <MenuItem Header="Show / Hide Right All Tools Pane" Click="ToggleToolsPanel_Click"/>
                 </MenuItem>
                 <MenuItem Header="_Tools">
-                    <MenuItem Header="Add Text / Typewriter..." Click="AddText_Click"/>
-                    <MenuItem Header="Highlight Region..." Click="Highlight_Click"/>
-                    <MenuItem Header="Add Sticky Note..." Click="StickyNote_Click"/>
-                    <MenuItem Header="Stamp Signature Image..." Click="Sign_Click"/>
+                    <MenuItem Header="Create New PDF..." Click="CreatePdf_Click"/>
+                    <MenuItem Header="Compare Two PDFs..." Click="ComparePdfs_Click"/>
+                    <MenuItem Header="Turn Scan into Editable PDF (OCR)..." Click="OcrScan_Click"/>
+                    <MenuItem Header="Create Web Form (.html + PDF)..." Click="WebForm_Click"/>
                     <Separator/>
+                    <MenuItem Header="Draw / Stamp E-Signature..." Click="Sign_Click"/>
+                    <MenuItem Header="E-Signature Request Tracker..." Click="SignatureTracker_Click"/>
+                    <Separator/>
+                    <MenuItem Header="Permanent Redaction..." Click="Redact_Click"/>
+                    <MenuItem Header="Protect with Password..." Click="Protect_Click"/>
                     <MenuItem Header="Optimize PDF File Size..." Click="Optimize_Click"/>
                     <MenuItem Header="Merge PDFs..." Click="Merge_Click"/>
                     <MenuItem Header="Split / Extract Pages..." Click="Split_Click"/>
                     <MenuItem Header="Watermark &amp; Page Numbers..." Click="Watermark_Click"/>
-                    <MenuItem Header="Protect with Password..." Click="Protect_Click"/>
                 </MenuItem>
                 <MenuItem Header="_Window">
                     <MenuItem Header="Home View" Click="HomeTab_Click"/>
-                    <MenuItem Header="Previous Document Tab" Click="PrevTab_Click"/>
-                    <MenuItem Header="Next Document Tab" Click="NextTab_Click"/>
+                    <MenuItem Header="Previous Tab" Click="PrevTab_Click"/>
+                    <MenuItem Header="Next Tab" Click="NextTab_Click"/>
                     <Separator/>
                     <MenuItem Header="Close All Tabs" Click="CloseAllTabs_Click"/>
                 </MenuItem>
                 <MenuItem Header="_Help">
-                    <MenuItem x:Name="AutoUpdateMenuItem" Header="Auto-Check for Updates on Startup" IsCheckable="True" Click="ToggleAutoUpdate_Click"/>
+                    <MenuItem x:Name="AutoUpdateMenuItem" Header="Auto-Check for Updates" IsCheckable="True" Click="ToggleAutoUpdate_Click"/>
                     <MenuItem Header="Check for Updates Now..." Click="CheckUpdatesMenu_Click"/>
                     <MenuItem Header="What's New (Changelog)" Click="WhatsNew_Click"/>
                     <Separator/>
@@ -98,7 +105,7 @@
             </DockPanel>
         </Border>
 
-        <!-- 3. Adobe-Style Home + Document Tab Bar -->
+        <!-- 3. Tab Strip (Home + Real Closable Document Tabs) -->
         <Border Grid.Row="2" Background="{StaticResource BgPrimaryBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="10,0">
             <DockPanel>
                 <Button x:Name="HomeTabBtn" Content="⌂ Home" Style="{StaticResource ToolbarButton}" DockPanel.Dock="Left" Click="HomeTab_Click" Margin="0,0,6,0" FontWeight="SemiBold"/>
@@ -109,66 +116,61 @@
             </DockPanel>
         </Border>
 
-        <!-- 4. Adobe-Style Primary Action & Comment Toolbar -->
+        <!-- 4. Sleek Modern Action Toolbar (Harmonized Dark Controls) -->
         <Border Grid.Row="3" Background="{StaticResource BgSurfaceBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="10,0">
             <DockPanel LastChildFill="True">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" DockPanel.Dock="Left">
-                    <Button Content="☰" Style="{StaticResource ToolbarButton}" Click="ToggleSidebar_Click" ToolTip="Toggle Pages &amp; Search Sidebar"/>
+                    <Button Content="☰" Style="{StaticResource ToolbarButton}" Click="ToggleSidebar_Click" ToolTip="Toggle Pages Sidebar"/>
                     <Button Content="Open" Style="{StaticResource PrimaryButton}" Click="Open_Click"/>
                     <Button Content="Print" Style="{StaticResource ToolbarButton}" Click="Print_Click"/>
                     <Button Content="Print to PDF" Style="{StaticResource ToolbarButton}" Click="PrintToPdf_Click"/>
                     <Rectangle Width="1" Height="20" Fill="{StaticResource BorderSubtleBrush}" Margin="6,0"/>
-                    <Button Content="◀" Style="{StaticResource ToolbarButton}" Click="PrevPage_Click" ToolTip="Previous Page"/>
-                    <TextBox x:Name="PageJumpBox" Width="42" Text="0" TextAlignment="Center" Style="{StaticResource ModernTextBox}" KeyDown="PageJumpBox_KeyDown" VerticalAlignment="Center"/>
+                    <Button Content="◀" Style="{StaticResource ToolbarButton}" Click="PrevPage_Click"/>
+                    <TextBox x:Name="PageJumpBox" Width="40" Text="0" TextAlignment="Center" Style="{StaticResource ModernTextBox}" KeyDown="PageJumpBox_KeyDown" VerticalAlignment="Center"/>
                     <TextBlock x:Name="TotalPagesText" Text="/ 0" VerticalAlignment="Center" Margin="5,0,3,0" Foreground="{StaticResource TextMutedBrush}"/>
-                    <Button Content="▶" Style="{StaticResource ToolbarButton}" Click="NextPage_Click" ToolTip="Next Page"/>
+                    <Button Content="▶" Style="{StaticResource ToolbarButton}" Click="NextPage_Click"/>
                     <Rectangle Width="1" Height="20" Fill="{StaticResource BorderSubtleBrush}" Margin="6,0"/>
-                    <Button Content="−" Style="{StaticResource ToolbarButton}" Click="ZoomOut_Click" ToolTip="Zoom Out"/>
+                    <Button Content="−" Style="{StaticResource ToolbarButton}" Click="ZoomOut_Click"/>
                     <TextBlock x:Name="ZoomIndicator" Text="100%" Width="42" TextAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource TextMutedBrush}"/>
-                    <Button Content="+" Style="{StaticResource ToolbarButton}" Click="ZoomIn_Click" ToolTip="Zoom In"/>
+                    <Button Content="+" Style="{StaticResource ToolbarButton}" Click="ZoomIn_Click"/>
                     <Button Content="Fit Width" Style="{StaticResource ToolbarButton}" Click="FitWidth_Click"/>
-                    <Button x:Name="SpreadBtn" Content="2-Page" Style="{StaticResource ToolbarButton}" Click="ToggleTwoPage_Click" ToolTip="Toggle Two-Page Facing Spread"/>
+                    <Button x:Name="SpreadBtn" Content="2-Page" Style="{StaticResource ToolbarButton}" Click="ToggleTwoPage_Click"/>
                     <Rectangle Width="1" Height="20" Fill="{StaticResource BorderSubtleBrush}" Margin="6,0"/>
-                    <Button Content="T Text" Style="{StaticResource ToolbarButton}" Click="AddText_Click" ToolTip="Add Text to Page"/>
-                    <Button Content="Highlight" Style="{StaticResource ToolbarButton}" Click="Highlight_Click" ToolTip="Highlight Band"/>
-                    <Button Content="Note" Style="{StaticResource ToolbarButton}" Click="StickyNote_Click" ToolTip="Add Sticky Note"/>
-                    <Button Content="Sign" Style="{StaticResource ToolbarButton}" Click="Sign_Click" ToolTip="Stamp Signature"/>
-                    <ComboBox x:Name="ReadingModeCombo" Width="108" Margin="6,0,0,0" Style="{StaticResource ModernComboBox}" SelectionChanged="ReadingModeCombo_SelectionChanged" ToolTip="Reading Mode">
-                        <ComboBoxItem Content="Daylight"/>
-                        <ComboBoxItem Content="Sepia"/>
-                        <ComboBoxItem Content="Smart Dark"/>
-                        <ComboBoxItem Content="Ink Saver"/>
-                    </ComboBox>
+                    <Button Content="T Text" Style="{StaticResource ToolbarButton}" Click="AddText_Click"/>
+                    <Button Content="Highlight" Style="{StaticResource ToolbarButton}" Click="Highlight_Click"/>
+                    <Button Content="Note" Style="{StaticResource ToolbarButton}" Click="StickyNote_Click"/>
+                    <Button Content="Sign" Style="{StaticResource ToolbarButton}" Click="Sign_Click"/>
+                    <Button Content="Redact" Style="{StaticResource ToolbarButton}" Foreground="{StaticResource RoseBrush}" Click="Redact_Click"/>
+                    <Rectangle Width="1" Height="20" Fill="{StaticResource BorderSubtleBrush}" Margin="6,0"/>
+                    <Button x:Name="ReadingModeCycleBtn" Content="☀ Daylight" Style="{StaticResource ToolbarButton}" Click="CycleReadingMode_Click" ToolTip="Click to switch Daylight / Sepia / Smart Dark / Ink Saver"/>
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
-                    <TextBox x:Name="SearchBox" Width="155" Style="{StaticResource ModernTextBox}" ToolTip="Search PDF (Enter)" KeyDown="SearchBox_KeyDown"/>
+                    <TextBox x:Name="SearchBox" Width="150" Style="{StaticResource ModernTextBox}" ToolTip="Search PDF (Enter)" KeyDown="SearchBox_KeyDown"/>
                     <Button Content="Find" Style="{StaticResource ToolbarButton}" Click="Search_Click"/>
                     <Button Content="All Tools" Style="{StaticResource ToolbarButton}" Click="ToggleToolsPanel_Click"/>
                 </StackPanel>
             </DockPanel>
         </Border>
 
-        <!-- 5. Three-Pane Adobe-Style Workspace + Home View Overlay -->
+        <!-- 5. Workspace -->
         <Grid Grid.Row="4" Background="{StaticResource BgCanvasBrush}">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="SidebarColumn" Width="215"/>
+                <ColumnDefinition x:Name="SidebarColumn" Width="210"/>
                 <ColumnDefinition Width="*"/>
-                <ColumnDefinition x:Name="ToolsColumn" Width="236"/>
+                <ColumnDefinition x:Name="ToolsColumn" Width="252"/>
             </Grid.ColumnDefinitions>
 
-            <!-- Left Navigation Sidebar (Pages / Search) -->
+            <!-- Left Sidebar -->
             <Border Grid.Column="0" Background="{StaticResource BgSurfaceBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,1,0">
                 <TabControl x:Name="LeftSidebarTabs" Background="Transparent" BorderThickness="0">
                     <TabItem Header="Pages">
-                        <ListBox x:Name="ThumbnailList" Background="Transparent" BorderThickness="0"
-                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                 SelectionChanged="ThumbnailList_SelectionChanged">
+                        <ListBox x:Name="ThumbnailList" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="ThumbnailList_SelectionChanged">
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
                                     <StackPanel Margin="6,8" HorizontalAlignment="Center">
                                         <Border BorderBrush="#334155" BorderThickness="1" CornerRadius="4" Padding="2" Background="#0F1420">
-                                            <Image Source="{Binding Image}" Width="145" Stretch="Uniform"/>
+                                            <Image Source="{Binding Image}" Width="142" Stretch="Uniform"/>
                                         </Border>
                                         <TextBlock Text="{Binding Label}" HorizontalAlignment="Center" Margin="0,4,0,0" FontSize="11" Foreground="#94A3B8"/>
                                     </StackPanel>
@@ -177,9 +179,7 @@
                         </ListBox>
                     </TabItem>
                     <TabItem Header="Search">
-                        <ListBox x:Name="SearchResultsList" Background="Transparent" BorderThickness="0"
-                                 Foreground="{StaticResource TextPrimaryBrush}"
-                                 SelectionChanged="SearchResultsList_SelectionChanged">
+                        <ListBox x:Name="SearchResultsList" Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextPrimaryBrush}" SelectionChanged="SearchResultsList_SelectionChanged">
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
                                     <TextBlock Text="{Binding DisplayLabel}" TextWrapping="Wrap" Margin="4,6" FontSize="12" Foreground="#CBD5E1"/>
@@ -190,7 +190,7 @@
                 </TabControl>
             </Border>
 
-            <!-- Center Document Canvas (Single or Two-Page Facing Spread) -->
+            <!-- Center Document Canvas + Home View -->
             <Grid Grid.Column="1">
                 <ScrollViewer x:Name="PageScroller" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Padding="24">
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Top">
@@ -203,55 +203,36 @@
                     </StackPanel>
                 </ScrollViewer>
 
-                <!-- Adobe-Style Home View (Recent Files + Quick Action Cards) -->
                 <Grid x:Name="HomeOverlay" Background="{StaticResource BgCanvasBrush}">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="36,28">
-                        <StackPanel MaxWidth="760" HorizontalAlignment="Center">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="36,26">
+                        <StackPanel MaxWidth="780" HorizontalAlignment="Center">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,22">
-                                <Image Source="pack://application:,,,/Assets/lunaris-logo.png" Width="54" Height="54" Margin="0,0,14,0"/>
+                                <Image Source="pack://application:,,,/Assets/lunaris-logo.png" Width="56" Height="56" Margin="0,0,14,0"/>
                                 <StackPanel VerticalAlignment="Center">
                                     <TextBlock Text="Lunaris PDF" FontSize="24" FontWeight="SemiBold"/>
-                                    <TextBlock Text="Blue Moon Foundation • Lightweight, Secure, 100% Open Source" FontSize="12.5" Foreground="{StaticResource AccentBrush}"/>
+                                    <TextBlock Text="Blue Moon Foundation • Open-Source PDF Suite for Windows" FontSize="12.5" Foreground="{StaticResource AccentBrush}"/>
                                 </StackPanel>
                             </StackPanel>
 
                             <TextBlock Text="QUICK ACTIONS" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,10"/>
-                            <UniformGrid Columns="3" Margin="0,0,0,24">
+                            <UniformGrid Columns="3" Margin="0,0,0,22">
                                 <Button Style="{StaticResource ToolCardButton}" Margin="0,0,10,10" Click="Open_Click">
-                                    <StackPanel>
-                                        <TextBlock Text="Open PDF" FontWeight="SemiBold" FontSize="13.5"/>
-                                        <TextBlock Text="Read, search &amp; print" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}"/>
-                                    </StackPanel>
+                                    <StackPanel><TextBlock Text="Open PDF" FontWeight="SemiBold" FontSize="13.5" Foreground="{StaticResource AccentBrush}"/><TextBlock Text="Read, search &amp; print" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}"/></StackPanel>
                                 </Button>
-                                <Button Style="{StaticResource ToolCardButton}" Margin="0,0,10,10" Click="Optimize_Click">
-                                    <StackPanel>
-                                        <TextBlock Text="Optimize File Size" FontWeight="SemiBold" FontSize="13.5"/>
-                                        <TextBlock Text="Compress locally" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}"/>
-                                    </StackPanel>
+                                <Button Style="{StaticResource ToolCardButton}" Margin="0,0,10,10" Click="CreatePdf_Click">
+                                    <StackPanel><TextBlock Text="Create New PDF" FontWeight="SemiBold" FontSize="13.5" Foreground="{StaticResource AccentBrush}"/><TextBlock Text="Write text to PDF" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}"/></StackPanel>
                                 </Button>
-                                <Button Style="{StaticResource ToolCardButton}" Margin="0,0,0,10" Click="Merge_Click">
-                                    <StackPanel>
-                                        <TextBlock Text="Merge PDFs" FontWeight="SemiBold" FontSize="13.5"/>
-                                        <TextBlock Text="Combine files" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}"/>
-                                    </StackPanel>
+                                <Button Style="{StaticResource ToolCardButton}" Margin="0,0,0,10" Click="ComparePdfs_Click">
+                                    <StackPanel><TextBlock Text="Compare Two PDFs" FontWeight="SemiBold" FontSize="13.5" Foreground="{StaticResource SuccessBrush}"/><TextBlock Text="Side-by-side + diff" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}"/></StackPanel>
                                 </Button>
-                                <Button Style="{StaticResource ToolCardButton}" Margin="0,0,10,0" Click="ImagesToPdf_Click">
-                                    <StackPanel>
-                                        <TextBlock Text="Images → PDF" FontWeight="SemiBold" FontSize="13.5"/>
-                                        <TextBlock Text="Convert PNG / JPG" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}"/>
-                                    </StackPanel>
+                                <Button Style="{StaticResource ToolCardButton}" Margin="0,0,10,0" Click="OcrScan_Click">
+                                    <StackPanel><TextBlock Text="Scan → Editable (OCR)" FontWeight="SemiBold" FontSize="13.5" Foreground="{StaticResource AmberBrush}"/><TextBlock Text="Offline Windows OCR" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}"/></StackPanel>
                                 </Button>
-                                <Button Style="{StaticResource ToolCardButton}" Margin="0,0,10,0" Click="Split_Click">
-                                    <StackPanel>
-                                        <TextBlock Text="Split / Extract" FontWeight="SemiBold" FontSize="13.5"/>
-                                        <TextBlock Text="Extract page ranges" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}"/>
-                                    </StackPanel>
+                                <Button Style="{StaticResource ToolCardButton}" Margin="0,0,10,0" Click="WebForm_Click">
+                                    <StackPanel><TextBlock Text="Create Web Form" FontWeight="SemiBold" FontSize="13.5" Foreground="{StaticResource AmberBrush}"/><TextBlock Text="HTML + PDF form" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}"/></StackPanel>
                                 </Button>
-                                <Button Style="{StaticResource ToolCardButton}" Margin="0,0,0,0" Click="Protect_Click">
-                                    <StackPanel>
-                                        <TextBlock Text="Protect PDF" FontWeight="SemiBold" FontSize="13.5"/>
-                                        <TextBlock Text="Password encrypt" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}"/>
-                                    </StackPanel>
+                                <Button Style="{StaticResource ToolCardButton}" Margin="0,0,0,0" Click="SignatureTracker_Click">
+                                    <StackPanel><TextBlock Text="Signature Tracker" FontWeight="SemiBold" FontSize="13.5" Foreground="{StaticResource RoseBrush}"/><TextBlock Text="Log &amp; track responses" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}"/></StackPanel>
                                 </Button>
                             </UniformGrid>
 
@@ -259,9 +240,7 @@
                             <Border Background="{StaticResource BgSurfaceBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Padding="8">
                                 <ListBox x:Name="RecentFilesList" Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextPrimaryBrush}" MouseDoubleClick="RecentFilesList_DoubleClick">
                                     <ListBox.ItemTemplate>
-                                        <DataTemplate>
-                                            <TextBlock Text="{Binding}" Padding="6,6" FontSize="12.5" Foreground="#E2E8F0"/>
-                                        </DataTemplate>
+                                        <DataTemplate><TextBlock Text="{Binding}" Padding="6,6" FontSize="12.5" Foreground="#E2E8F0"/></DataTemplate>
                                     </ListBox.ItemTemplate>
                                 </ListBox>
                             </Border>
@@ -270,99 +249,34 @@
                 </Grid>
             </Grid>
 
-            <!-- Right Adobe-Style Categorized "All Tools" Panel -->
+            <!-- Right Color-Coded Professional "All Tools" Panel -->
             <Border Grid.Column="2" Background="{StaticResource BgSurfaceBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1,0,0,0" Padding="12">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel>
-                        <TextBlock Text="EDIT &amp; COMMENT" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}" Margin="2,2,0,7"/>
-                        <Button Style="{StaticResource ToolCardButton}" Click="AddText_Click">
-                            <StackPanel>
-                                <TextBlock Text="Add Text / Typewriter" FontWeight="SemiBold" FontSize="12.5"/>
-                                <TextBlock Text="Stamp custom text onto page" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
-                            </StackPanel>
-                        </Button>
-                        <Button Style="{StaticResource ToolCardButton}" Click="Highlight_Click">
-                            <StackPanel>
-                                <TextBlock Text="Highlight Region" FontWeight="SemiBold" FontSize="12.5"/>
-                                <TextBlock Text="Yellow, green, blue or pink" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
-                            </StackPanel>
-                        </Button>
-                        <Button Style="{StaticResource ToolCardButton}" Click="StickyNote_Click">
-                            <StackPanel>
-                                <TextBlock Text="Add Sticky Note" FontWeight="SemiBold" FontSize="12.5"/>
-                                <TextBlock Text="Attach reviewer callout box" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
-                            </StackPanel>
-                        </Button>
-                        <Button Style="{StaticResource ToolCardButton}" Click="Sign_Click">
-                            <StackPanel>
-                                <TextBlock Text="Sign PDF" FontWeight="SemiBold" FontSize="12.5"/>
-                                <TextBlock Text="Stamp transparent signature" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
-                            </StackPanel>
-                        </Button>
+                        <TextBlock Text="CREATE, EDIT &amp; COMPARE" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" Margin="2,2,0,7"/>
+                        <Button Style="{StaticResource ToolCardButton}" Click="CreatePdf_Click"><StackPanel><TextBlock Text="Create New PDF" FontWeight="SemiBold" FontSize="12.5"/><TextBlock Text="Author clean PDF from text" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/></StackPanel></Button>
+                        <Button Style="{StaticResource ToolCardButton}" Click="ComparePdfs_Click"><StackPanel><TextBlock Text="Compare Two PDFs" FontWeight="SemiBold" FontSize="12.5"/><TextBlock Text="Side-by-side visual &amp; text diff" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/></StackPanel></Button>
+                        <Button Style="{StaticResource ToolCardButton}" Click="AddText_Click"><StackPanel><TextBlock Text="Add Text / Typewriter" FontWeight="SemiBold" FontSize="12.5"/><TextBlock Text="Stamp custom text onto page" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/></StackPanel></Button>
+                        <Button Style="{StaticResource ToolCardButton}" Click="Highlight_Click"><StackPanel><TextBlock Text="Highlight &amp; Sticky Note" FontWeight="SemiBold" FontSize="12.5"/><TextBlock Text="Highlight region on page" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/></StackPanel></Button>
 
-                        <TextBlock Text="ORGANIZE &amp; OPTIMIZE" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}" Margin="2,10,0,7"/>
-                        <Button Style="{StaticResource ToolCardButton}" Click="Optimize_Click">
-                            <StackPanel>
-                                <TextBlock Text="Optimize File Size" FontWeight="SemiBold" FontSize="12.5"/>
-                                <TextBlock Text="Lossless or 96/150/300 DPI" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
-                            </StackPanel>
-                        </Button>
-                        <Button Style="{StaticResource ToolCardButton}" Click="Merge_Click">
-                            <StackPanel>
-                                <TextBlock Text="Merge PDFs" FontWeight="SemiBold" FontSize="12.5"/>
-                                <TextBlock Text="Combine multiple documents" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
-                            </StackPanel>
-                        </Button>
-                        <Button Style="{StaticResource ToolCardButton}" Click="Split_Click">
-                            <StackPanel>
-                                <TextBlock Text="Split / Extract Pages" FontWeight="SemiBold" FontSize="12.5"/>
-                                <TextBlock Text="Save custom page ranges" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
-                            </StackPanel>
-                        </Button>
-                        <Button Style="{StaticResource ToolCardButton}" Click="RotatePage_Click">
-                            <StackPanel>
-                                <TextBlock Text="Rotate Page 90°" FontWeight="SemiBold" FontSize="12.5"/>
-                                <TextBlock Text="Atomic safe rotation" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
-                            </StackPanel>
-                        </Button>
-                        <Button Style="{StaticResource ToolCardButton}" Click="DeletePage_Click">
-                            <StackPanel>
-                                <TextBlock Text="Delete Current Page" FontWeight="SemiBold" FontSize="12.5"/>
-                                <TextBlock Text="Remove unwanted page" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
-                            </StackPanel>
-                        </Button>
+                        <TextBlock Text="SIGNATURES &amp; FORMS" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource AmberBrush}" Margin="2,10,0,7"/>
+                        <Button Style="{StaticResource ToolCardButton}" Click="Sign_Click"><StackPanel><TextBlock Text="Draw / Stamp E-Signature" FontWeight="SemiBold" FontSize="12.5"/><TextBlock Text="Built-in signature pad + date" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/></StackPanel></Button>
+                        <Button Style="{StaticResource ToolCardButton}" Click="SignatureTracker_Click"><StackPanel><TextBlock Text="Track E-Signatures" FontWeight="SemiBold" FontSize="12.5"/><TextBlock Text="Log requests &amp; email drafts" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/></StackPanel></Button>
+                        <Button Style="{StaticResource ToolCardButton}" Click="WebForm_Click"><StackPanel><TextBlock Text="Create Web Form" FontWeight="SemiBold" FontSize="12.5"/><TextBlock Text="Export HTML form + PDF form" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/></StackPanel></Button>
+                        <Button Style="{StaticResource ToolCardButton}" Click="OcrScan_Click"><StackPanel><TextBlock Text="Scan → Editable PDF (OCR)" FontWeight="SemiBold" FontSize="12.5"/><TextBlock Text="Offline Windows OCR engine" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/></StackPanel></Button>
 
-                        <TextBlock Text="PROTECT &amp; CONVERT" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}" Margin="2,10,0,7"/>
-                        <Button Style="{StaticResource ToolCardButton}" Click="Protect_Click">
-                            <StackPanel>
-                                <TextBlock Text="Protect with Password" FontWeight="SemiBold" FontSize="12.5"/>
-                                <TextBlock Text="Encrypt &amp; lock permissions" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
-                            </StackPanel>
-                        </Button>
-                        <Button Style="{StaticResource ToolCardButton}" Click="Watermark_Click">
-                            <StackPanel>
-                                <TextBlock Text="Watermark &amp; Numbers" FontWeight="SemiBold" FontSize="12.5"/>
-                                <TextBlock Text="Stamp text &amp; page footers" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
-                            </StackPanel>
-                        </Button>
-                        <Button Style="{StaticResource ToolCardButton}" Click="ExportPng_Click">
-                            <StackPanel>
-                                <TextBlock Text="Export Pages → PNG" FontWeight="SemiBold" FontSize="12.5"/>
-                                <TextBlock Text="Save pages as crisp images" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
-                            </StackPanel>
-                        </Button>
-                        <Button Style="{StaticResource ToolCardButton}" Click="ExtractText_Click">
-                            <StackPanel>
-                                <TextBlock Text="Extract Text → .txt" FontWeight="SemiBold" FontSize="12.5"/>
-                                <TextBlock Text="Export full searchable text" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
-                            </StackPanel>
-                        </Button>
-                        <Button Style="{StaticResource ToolCardButton}" Click="PrintToPdf_Click">
-                            <StackPanel>
-                                <TextBlock Text="Print to PDF" FontWeight="SemiBold" FontSize="12.5"/>
-                                <TextBlock Text="Export with Ink-Saver mode" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
-                            </StackPanel>
-                        </Button>
+                        <TextBlock Text="PROTECT &amp; REDACT" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource RoseBrush}" Margin="2,10,0,7"/>
+                        <Button Style="{StaticResource ToolCardButton}" Click="Redact_Click"><StackPanel><TextBlock Text="Permanent Redaction" FontWeight="SemiBold" FontSize="12.5"/><TextBlock Text="Irreversibly scrub sensitive text" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/></StackPanel></Button>
+                        <Button Style="{StaticResource ToolCardButton}" Click="Protect_Click"><StackPanel><TextBlock Text="Protect with Password" FontWeight="SemiBold" FontSize="12.5"/><TextBlock Text="Encrypt &amp; lock permissions" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/></StackPanel></Button>
+
+                        <TextBlock Text="ORGANISE, OPTIMIZE &amp; EXPORT" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}" Margin="2,10,0,7"/>
+                        <Button Style="{StaticResource ToolCardButton}" Click="Optimize_Click"><StackPanel><TextBlock Text="Optimize File Size" FontWeight="SemiBold" FontSize="12.5"/><TextBlock Text="Lossless or 96/150/300 DPI" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/></StackPanel></Button>
+                        <Button Style="{StaticResource ToolCardButton}" Click="Merge_Click"><StackPanel><TextBlock Text="Merge / Split PDFs" FontWeight="SemiBold" FontSize="12.5"/><TextBlock Text="Combine multiple documents" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/></StackPanel></Button>
+                        <Button Style="{StaticResource ToolCardButton}" Click="Split_Click"><StackPanel><TextBlock Text="Extract Page Ranges" FontWeight="SemiBold" FontSize="12.5"/><TextBlock Text="Split out selected pages" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/></StackPanel></Button>
+                        <Button Style="{StaticResource ToolCardButton}" Click="Watermark_Click"><StackPanel><TextBlock Text="Watermark &amp; Numbers" FontWeight="SemiBold" FontSize="12.5"/><TextBlock Text="Diagonal text &amp; page footers" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/></StackPanel></Button>
+                        <Button Style="{StaticResource ToolCardButton}" Click="ExportPng_Click"><StackPanel><TextBlock Text="Export Pages → PNG" FontWeight="SemiBold" FontSize="12.5"/><TextBlock Text="Save pages as high-res images" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/></StackPanel></Button>
+                        <Button Style="{StaticResource ToolCardButton}" Click="ExtractText_Click"><StackPanel><TextBlock Text="Extract Text → .txt" FontWeight="SemiBold" FontSize="12.5"/><TextBlock Text="Save full searchable text" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/></StackPanel></Button>
+                        <Button Style="{StaticResource ToolCardButton}" Click="PrintToPdf_Click"><StackPanel><TextBlock Text="Print to PDF" FontWeight="SemiBold" FontSize="12.5"/><TextBlock Text="Export with Ink-Saver mode" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/></StackPanel></Button>
                     </StackPanel>
                 </ScrollViewer>
             </Border>
@@ -374,7 +288,7 @@
                 <TextBlock x:Name="StatusText" Text="Ready" VerticalAlignment="Center" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                     <TextBlock Text="🔒 Static Safe Render (No PDF JS)" FontSize="11.5" Foreground="{StaticResource SuccessBrush}" Margin="0,0,14,0"/>
-                    <TextBlock Text="Blue Moon Foundation • v1.2.0" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}"/>
+                    <TextBlock Text="Blue Moon Foundation • v1.3.0" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}"/>
                 </StackPanel>
             </DockPanel>
         </Border>

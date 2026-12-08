@@ -10,19 +10,11 @@ using PdfSharpCore.Pdf.IO;
 
 namespace LunarisPDF.Services;
 
-public enum OptimizationPreset
-{
-    LosslessStructural,
-    Print300Dpi,
-    Balanced150Dpi,
-    Screen96Dpi
-}
+public enum OptimizationPreset { LosslessStructural, Print300Dpi, Balanced150Dpi, Screen96Dpi }
 
 public sealed record OptimizationResult(long OriginalBytes, long OptimizedBytes, string OutputPath)
 {
-    public double SavingsPercent => OriginalBytes == 0
-        ? 0
-        : Math.Max(0, (1.0 - (double)OptimizedBytes / OriginalBytes) * 100.0);
+    public double SavingsPercent => OriginalBytes == 0 ? 0 : Math.Max(0, (1.0 - (double)OptimizedBytes / OriginalBytes) * 100.0);
 }
 
 public sealed class PdfOptimizerService
@@ -30,25 +22,18 @@ public sealed class PdfOptimizerService
     public OptimizationResult Optimize(string inputPath, string outputPath, OptimizationPreset preset)
     {
         long originalSize = new FileInfo(inputPath).Length;
-
-        if (preset == OptimizationPreset.LosslessStructural)
-        {
-            OptimizeLossless(inputPath, outputPath);
-        }
+        if (preset == OptimizationPreset.LosslessStructural) OptimizeLossless(inputPath, outputPath);
         else
         {
-            var (maxWidth, maxHeight, jpegQuality) = preset switch
+            var (maxW, maxH, q) = preset switch
             {
                 OptimizationPreset.Print300Dpi => (2480, 3508, 88),
                 OptimizationPreset.Balanced150Dpi => (1240, 1754, 72),
                 _ => (850, 1200, 56)
             };
-
-            OptimizeRasterizedJpeg(inputPath, outputPath, maxWidth, maxHeight, jpegQuality);
+            OptimizeRasterizedJpeg(inputPath, outputPath, maxW, maxH, q);
         }
-
-        long finalSize = new FileInfo(outputPath).Length;
-        return new OptimizationResult(originalSize, finalSize, outputPath);
+        return new OptimizationResult(originalSize, new FileInfo(outputPath).Length, outputPath);
     }
 
     private static void OptimizeLossless(string inputPath, string outputPath)
@@ -58,14 +43,8 @@ public sealed class PdfOptimizerService
         output.Options.FlateEncodeMode = PdfFlateEncodeMode.BestCompression;
         output.Options.UseFlateDecoderForJpegImages = PdfUseFlateDecoderForJpegImages.Automatic;
         output.Options.CompressContentStreams = true;
-        output.Options.NoCompression = false;
-
-        for (int i = 0; i < input.PageCount; i++)
-            output.AddPage(input.Pages[i]);
-
-        output.Info.Creator = "Lunaris PDF";
-        output.Info.Author = string.Empty;
-        output.Info.Subject = string.Empty;
+        for (int i = 0; i < input.PageCount; i++) output.AddPage(input.Pages[i]);
+        output.Info.Creator = "Lunaris PDF"; output.Info.Author = ""; output.Info.Subject = ""; output.Info.Keywords = "";
         output.Save(outputPath);
     }
 
@@ -74,24 +53,19 @@ public sealed class PdfOptimizerService
         var jpegCodec = ImageCodecInfo.GetImageEncoders().First(c => c.FormatID == ImageFormat.Jpeg.Guid);
         using var encoderParams = new EncoderParameters(1);
         encoderParams.Param[0] = new EncoderParameter(System.Drawing.Imaging.Encoder.Quality, (long)quality);
-
         using var docReader = DocLib.Instance.GetDocReader(inputPath, new PageDimensions(maxWidth, maxHeight));
         using var output = new PdfDocument();
         output.Options.FlateEncodeMode = PdfFlateEncodeMode.BestCompression;
 
-        int pageCount = docReader.GetPageCount();
-        for (int i = 0; i < pageCount; i++)
+        for (int i = 0; i < docReader.GetPageCount(); i++)
         {
             using var pageReader = docReader.GetPageReader(i);
             byte[] bgra = pageReader.GetImage();
-            int w = pageReader.GetPageWidth();
-            int h = pageReader.GetPageHeight();
-
+            int w = pageReader.GetPageWidth(), h = pageReader.GetPageHeight();
             using var bmp = new Bitmap(w, h, PixelFormat.Format32bppArgb);
             var data = bmp.LockBits(new Rectangle(0, 0, w, h), ImageLockMode.WriteOnly, bmp.PixelFormat);
             Marshal.Copy(bgra, 0, data.Scan0, bgra.Length);
             bmp.UnlockBits(data);
-
             using var ms = new MemoryStream();
             bmp.Save(ms, jpegCodec, encoderParams);
             byte[] jpegBytes = ms.ToArray();
@@ -99,13 +73,11 @@ public sealed class PdfOptimizerService
             var page = output.AddPage();
             page.Width = XUnit.FromPoint(595);
             page.Height = XUnit.FromPoint(595.0 * h / Math.Max(1, w));
-
             using var gfx = XGraphics.FromPdfPage(page);
             using var xImg = XImage.FromStream(() => new MemoryStream(jpegBytes));
             gfx.DrawImage(xImg, 0, 0, page.Width, page.Height);
         }
-
-        output.Info.Creator = "Lunaris PDF";
+        output.Info.Creator = "Lunaris PDF"; output.Info.Author = ""; output.Info.Subject = ""; output.Info.Keywords = "";
         output.Save(outputPath);
     }
 }

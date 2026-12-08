@@ -9,4 +9,5 @@ dist/
 .vscode/
 *.log
 settings.json
+signatures.json
 *.pfx

@@ -1,0 +1,36 @@
+<Window x:Class="LunarisPDF.Dialogs.SignaturePadDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Draw or Import Signature — Lunaris PDF" Width="500" Height="370"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Background="{StaticResource BgPrimaryBrush}" Foreground="{StaticResource TextPrimaryBrush}">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Draw Your E-Signature" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,8"/>
+        <StackPanel Grid.Row="1" Margin="0,0,0,10">
+            <TextBlock Text="Signer Name (optional date stamp)" FontSize="12" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4"/>
+            <TextBox x:Name="SignerNameBox" Style="{StaticResource ModernTextBox}" Text="Signed"/>
+        </StackPanel>
+
+        <Border Grid.Row="2" Background="#FFFFFF" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" ClipToBounds="True">
+            <InkCanvas x:Name="SigCanvas" Background="#FFFFFF"/>
+        </Border>
+
+        <DockPanel Grid.Row="3" Margin="0,12,0,0">
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                <Button Content="Clear Pad" Style="{StaticResource ToolbarButton}" Click="Clear_Click"/>
+                <Button Content="Import PNG..." Style="{StaticResource ToolbarButton}" Click="ImportPng_Click"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Cancel" Style="{StaticResource ToolbarButton}" Click="Cancel_Click" Margin="0,0,8,0"/>
+                <Button Content="Apply Signature..." Style="{StaticResource PrimaryButton}" Click="Apply_Click"/>
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</Window>

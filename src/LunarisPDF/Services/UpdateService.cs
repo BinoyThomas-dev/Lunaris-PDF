@@ -8,7 +8,6 @@ public sealed record UpdateInfo(bool IsUpdateAvailable, string LatestVersion, st
 public sealed class UpdateService
 {
     private const string LatestReleaseApi = "https://api.github.com/repos/BinoyThomas-dev/LunarisPDF/releases/latest";
-
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(6) };
 
     static UpdateService()
@@ -24,13 +23,11 @@ public sealed class UpdateService
             using var response = await Http.GetAsync(LatestReleaseApi);
             if (!response.IsSuccessStatusCode) return null;
 
-            string json = await response.Content.ReadAsStringAsync();
-            using var doc = JsonDocument.Parse(json);
+            using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
             var root = doc.RootElement;
-
-            string tag = root.TryGetProperty("tag_name", out var tagEl) ? (tagEl.GetString() ?? string.Empty) : string.Empty;
-            string htmlUrl = root.TryGetProperty("html_url", out var urlEl) ? (urlEl.GetString() ?? App.ReleasesUrl) : App.ReleasesUrl;
-            string body = root.TryGetProperty("body", out var bodyEl) ? (bodyEl.GetString() ?? string.Empty) : string.Empty;
+            string tag = root.TryGetProperty("tag_name", out var t) ? (t.GetString() ?? "") : "";
+            string htmlUrl = root.TryGetProperty("html_url", out var u) ? (u.GetString() ?? App.ReleasesUrl) : App.ReleasesUrl;
+            string body = root.TryGetProperty("body", out var b) ? (b.GetString() ?? "") : "";
 
             if (!htmlUrl.StartsWith("https://github.com/BinoyThomas-dev/LunarisPDF/", StringComparison.OrdinalIgnoreCase))
                 htmlUrl = App.ReleasesUrl;

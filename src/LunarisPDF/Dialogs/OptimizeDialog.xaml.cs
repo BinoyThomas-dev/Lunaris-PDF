@@ -7,13 +7,7 @@ namespace LunarisPDF.Dialogs;
 public partial class OptimizeDialog : Window
 {
     public OptimizationPreset SelectedPreset { get; private set; } = OptimizationPreset.LosslessStructural;
-
-    public OptimizeDialog()
-    {
-        InitializeComponent();
-        SourceInitialized += (_, _) => WindowsThemeHelper.ApplyWindows11DarkChrome(this);
-    }
-
+    public OptimizeDialog() { InitializeComponent(); SourceInitialized += (_, _) => WindowsThemeHelper.ApplyWindows11DarkChrome(this); }
     private void Confirm_Click(object sender, RoutedEventArgs e)
     {
         SelectedPreset = RbBalanced.IsChecked == true ? OptimizationPreset.Balanced150Dpi
@@ -22,6 +16,5 @@ public partial class OptimizeDialog : Window
                        : OptimizationPreset.LosslessStructural;
         DialogResult = true;
     }
-
     private void Cancel_Click(object sender, RoutedEventArgs e) => DialogResult = false;
 }

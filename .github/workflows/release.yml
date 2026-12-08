@@ -49,9 +49,7 @@ jobs:
         shell: pwsh
         run: |
           $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
-          if (-not (Test-Path $iscc)) {
-            choco install innosetup -y --no-progress
-          }
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
           & $iscc installer/LunarisPDF.iss
 
       - name: Optional Authenticode Sign (Setup Installer)
@@ -60,10 +58,7 @@ jobs:
           PFX_B64: ${{ secrets.CODESIGN_PFX_BASE64 }}
           PFX_PASS: ${{ secrets.CODESIGN_PASSWORD }}
         run: |
-          if ([string]::IsNullOrWhiteSpace($env:PFX_B64) -or -not (Test-Path "codesign.pfx")) {
-            Write-Host "No code-signing secret set; skipping installer signing."
-            exit 0
-          }
+          if ([string]::IsNullOrWhiteSpace($env:PFX_B64) -or -not (Test-Path "codesign.pfx")) { exit 0 }
           $signtool = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe" | Select-Object -Last 1 -ExpandProperty FullName
           $setupExe = Get-ChildItem dist/installer/LunarisPDF-Setup-*.exe | Select-Object -First 1 -ExpandProperty FullName
           & $signtool sign /f codesign.pfx /p $env:PFX_PASS /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 $setupExe

@@ -5,7 +5,7 @@ namespace LunarisPDF;
 
 public partial class App : System.Windows.Application
 {
-    public const string CurrentVersion = "1.2.0";
+    public const string CurrentVersion = "1.3.0";
     public const string PublisherName = "Blue Moon Foundation";
     public const string DeveloperName = "Binoy Thomas";
     public const string RepoUrl = "https://github.com/BinoyThomas-dev/LunarisPDF";

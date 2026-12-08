@@ -1,0 +1,28 @@
+<Window x:Class="LunarisPDF.Dialogs.RedactDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Permanent Redaction — Lunaris PDF" Width="440" Height="310"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Background="{StaticResource BgPrimaryBrush}" Foreground="{StaticResource TextPrimaryBrush}">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <TextBlock Text="Permanent Redaction (Irreversible)" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource RoseBrush}" Margin="0,0,0,6"/>
+        <TextBlock Grid.Row="1" Text="Burns a solid black redaction band into rasterized pixels so the underlying text cannot be copied or recovered."
+                   Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,0,0,14"/>
+        <StackPanel Grid.Row="2">
+            <TextBlock Text="Start Position (% from top of page, 0–95)" FontSize="12" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4"/>
+            <TextBox x:Name="TopBox" Text="30" Style="{StaticResource ModernTextBox}" Margin="0,0,0,10"/>
+            <TextBlock Text="Redaction Height (% of page height, 3–50)" FontSize="12" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4"/>
+            <TextBox x:Name="HeightBox" Text="10" Style="{StaticResource ModernTextBox}"/>
+        </StackPanel>
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="Cancel" Style="{StaticResource ToolbarButton}" Click="Cancel_Click" Margin="0,0,8,0"/>
+            <Button Content="Redact &amp; Save..." Style="{StaticResource PrimaryButton}" Click="Confirm_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

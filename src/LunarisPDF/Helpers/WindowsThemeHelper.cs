@@ -20,7 +20,6 @@ public static class WindowsThemeHelper
 
         int useDark = 1;
         _ = DwmSetWindowAttribute(handle, DWMWA_USE_IMMERSIVE_DARK_MODE, ref useDark, sizeof(int));
-
         int mica = DWMSBT_MAINWINDOW;
         _ = DwmSetWindowAttribute(handle, DWMWA_SYSTEMBACKDROP_TYPE, ref mica, sizeof(int));
     }

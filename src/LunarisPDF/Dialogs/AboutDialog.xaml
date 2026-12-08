@@ -5,18 +5,12 @@
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
         Background="{StaticResource BgPrimaryBrush}" Foreground="{StaticResource TextPrimaryBrush}">
     <Grid Margin="24">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
-
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
         <StackPanel HorizontalAlignment="Center" Margin="0,0,0,16">
             <Image Source="pack://application:,,,/Assets/lunaris-logo.png" Width="76" Height="76" Margin="0,0,0,10"/>
             <TextBlock Text="Lunaris PDF" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-            <TextBlock x:Name="VersionText" Text="Version 1.2.0" FontSize="13" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+            <TextBlock x:Name="VersionText" Text="Version 1.3.0" FontSize="13" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" Margin="0,2,0,0"/>
         </StackPanel>
-
         <Border Grid.Row="1" Background="{StaticResource BgSurfaceBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Padding="16">
             <StackPanel>
                 <TextBlock Text="Publisher" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
@@ -32,7 +26,6 @@
                 </StackPanel>
             </StackPanel>
         </Border>
-
         <Button Grid.Row="2" Content="Close" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Right" Margin="0,14,0,0" Click="Close_Click"/>
     </Grid>
 </Window>

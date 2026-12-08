@@ -84,10 +84,7 @@ public sealed class PdfRenderService
 
         for (int i = 0; i < bgra.Length; i += 4)
         {
-            byte b = bgra[i];
-            byte g = bgra[i + 1];
-            byte r = bgra[i + 2];
-
+            byte b = bgra[i], g = bgra[i + 1], r = bgra[i + 2];
             switch (mode)
             {
                 case ReadingMode.Sepia:
@@ -95,7 +92,6 @@ public sealed class PdfRenderService
                     bgra[i + 1] = (byte)Math.Min(255, g * 0.91);
                     bgra[i]     = (byte)Math.Min(255, b * 0.80);
                     break;
-
                 case ReadingMode.SmartDark:
                     int max = Math.Max(r, Math.Max(g, b));
                     int min = Math.Min(r, Math.Min(g, b));
@@ -113,13 +109,10 @@ public sealed class PdfRenderService
                         bgra[i]     = (byte)(b * 0.90);
                     }
                     break;
-
                 case ReadingMode.InkSaver:
                     int gray = (int)(0.299 * r + 0.587 * g + 0.114 * b);
                     byte clean = gray > 205 ? (byte)255 : (byte)Math.Max(0, gray - 25);
-                    bgra[i] = clean;
-                    bgra[i + 1] = clean;
-                    bgra[i + 2] = clean;
+                    bgra[i] = clean; bgra[i + 1] = clean; bgra[i + 2] = clean;
                     break;
             }
         }

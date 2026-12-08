@@ -1,6 +1,5 @@
-; Inno Setup Script for Lunaris PDF v1.2.0 — Blue Moon Foundation
 #define MyAppName "Lunaris PDF"
-#define MyAppVersion "1.2.0"
+#define MyAppVersion "1.3.0"
 #define MyAppPublisher "Blue Moon Foundation"
 #define MyAppURL "https://github.com/BinoyThomas-dev/LunarisPDF"
 #define MyAppExeName "LunarisPDF.exe"

@@ -3,19 +3,24 @@ using System.Text.Json;
 
 namespace LunarisPDF.Models;
 
-public enum ReadingMode
-{
-    Daylight,
-    Sepia,
-    SmartDark,
-    InkSaver
-}
+public enum ReadingMode { Daylight, Sepia, SmartDark, InkSaver }
 
 public sealed class DocumentSessionItem
 {
     public string FilePath { get; set; } = string.Empty;
     public int CurrentPage { get; set; } = 1;
     public double Zoom { get; set; } = 1.0;
+}
+
+public sealed class SignatureRequestRecord
+{
+    public string Id { get; set; } = Guid.NewGuid().ToString("N");
+    public string DocumentName { get; set; } = string.Empty;
+    public string RecipientName { get; set; } = string.Empty;
+    public string RecipientEmail { get; set; } = string.Empty;
+    public string Status { get; set; } = "Sent";
+    public string UpdatedAt { get; set; } = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
+    public string Summary => $"[{Status}] {DocumentName} — {RecipientName} ({RecipientEmail}) • {UpdatedAt}";
 }
 
 public sealed class AppSettings
@@ -29,6 +34,7 @@ public sealed class AppSettings
     public string LastSeenVersion { get; set; } = string.Empty;
     public List<string> RecentFiles { get; set; } = new();
     public List<DocumentSessionItem> LastOpenTabs { get; set; } = new();
+    public List<SignatureRequestRecord> SignatureRequests { get; set; } = new();
 
     public void RecordRecentFile(string filePath)
     {
@@ -51,9 +57,7 @@ public sealed class AppSettings
             }
             catch
             {
-                string dir = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                    "LunarisPDF");
+                string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LunarisPDF");
                 Directory.CreateDirectory(dir);
                 return Path.Combine(dir, "settings.json");
             }
@@ -65,10 +69,7 @@ public sealed class AppSettings
         try
         {
             if (File.Exists(SettingsPath))
-            {
-                string json = File.ReadAllText(SettingsPath);
-                return JsonSerializer.Deserialize<AppSettings>(json) ?? new AppSettings();
-            }
+                return JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(SettingsPath)) ?? new AppSettings();
         }
         catch { }
         return new AppSettings();
@@ -78,8 +79,7 @@ public sealed class AppSettings
     {
         try
         {
-            string json = JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true });
-            File.WriteAllText(SettingsPath, json);
+            File.WriteAllText(SettingsPath, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
         }
         catch { }
     }
@@ -96,12 +96,5 @@ public sealed class DocumentTabState
 }
 
 public sealed record PdfMetadataInfo(
-    string FileName,
-    string FullPath,
-    long FileSizeBytes,
-    int PageCount,
-    string PdfVersion,
-    string Title,
-    string Author,
-    string Creator,
-    string Subject);
+    string FileName, string FullPath, long FileSizeBytes, int PageCount,
+    string PdfVersion, string Title, string Author, string Creator, string Subject);

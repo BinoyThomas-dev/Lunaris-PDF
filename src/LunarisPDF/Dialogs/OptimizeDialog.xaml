@@ -1,29 +1,19 @@
 <Window x:Class="LunarisPDF.Dialogs.OptimizeDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Optimize PDF File Size — Lunaris PDF"
-        Width="440" Height="300" WindowStartupLocation="CenterOwner"
-        ResizeMode="NoResize" Background="{StaticResource BgPrimaryBrush}"
-        Foreground="{StaticResource TextPrimaryBrush}">
+        Title="Optimize PDF File Size — Lunaris PDF" Width="440" Height="300"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Background="{StaticResource BgPrimaryBrush}" Foreground="{StaticResource TextPrimaryBrush}">
     <Grid Margin="20">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
-
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
         <TextBlock Text="PDF File Size Optimizer" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,6"/>
-        <TextBlock Grid.Row="1" Text="Choose a compression profile. Runs 100% locally with zero cloud uploads."
-                   Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,0,0,16"/>
-
-        <StackPanel Grid.Row="2" VerticalAlignment="Top">
-            <RadioButton x:Name="RbLossless" Content="Lossless Structural (Keep crisp vector text, strip metadata)" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,10" IsChecked="True"/>
-            <RadioButton x:Name="RbBalanced" Content="Balanced — 150 DPI (Best for email &amp; office sharing)" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,10"/>
-            <RadioButton x:Name="RbScreen" Content="Compact / Screen — 96 DPI (Smallest size for web portals)" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,10"/>
-            <RadioButton x:Name="RbPrint" Content="High Quality Print — 300 DPI (Archival scan compression)" Foreground="{StaticResource TextPrimaryBrush}"/>
+        <TextBlock Grid.Row="1" Text="Runs 100% locally with zero cloud uploads." Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,14"/>
+        <StackPanel Grid.Row="2">
+            <RadioButton x:Name="RbLossless" Content="Lossless Structural (Crisp vector text, strip bloat)" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,10" IsChecked="True"/>
+            <RadioButton x:Name="RbBalanced" Content="Balanced — 150 DPI (Email &amp; office sharing)" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,10"/>
+            <RadioButton x:Name="RbScreen" Content="Compact / Screen — 96 DPI (Web portals)" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,10"/>
+            <RadioButton x:Name="RbPrint" Content="High Quality Print — 300 DPI" Foreground="{StaticResource TextPrimaryBrush}"/>
         </StackPanel>
-
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
             <Button Content="Cancel" Style="{StaticResource ToolbarButton}" Click="Cancel_Click" Margin="0,0,8,0"/>
             <Button Content="Optimize &amp; Save..." Style="{StaticResource PrimaryButton}" Click="Confirm_Click"/>
