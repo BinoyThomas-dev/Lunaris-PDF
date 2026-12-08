@@ -53,11 +53,7 @@ public partial class SignatureTrackerDialog : Window
         try
         {
             string subject = Uri.EscapeDataString($"Signature Request: {_currentDocName}");
-            string body = Uri.EscapeDataString($"Hi {name},
-
-Please review and sign the attached PDF ({_currentDocName}) and return it.
-
-Sent via Lunaris PDF.");
+            string body = Uri.EscapeDataString($"Hi {name},\n\nPlease review and sign the attached PDF ({_currentDocName}) and return it.\n\nSent via Lunaris PDF.");
             Process.Start(new ProcessStartInfo { FileName = $"mailto:{Uri.EscapeDataString(email)}?subject={subject}&body={body}", UseShellExecute = true });
         }
         catch { }

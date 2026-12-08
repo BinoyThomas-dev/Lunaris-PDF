@@ -120,7 +120,7 @@ public sealed class PdfToolsService
 
         // 1. Standalone HTML Web Form
         var sb = new StringBuilder();
-        sb.AppendLine("<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';">");
+        sb.AppendLine("<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';\">");
         sb.AppendLine($"<title>{WebUtility.HtmlEncode(formTitle)}</title>");
         sb.AppendLine("<style>body{font-family:Segoe UI,sans-serif;background:#0f141f;color:#f1f5f9;display:flex;justify-content:center;padding:40px 16px}.card{background:#171e2e;border:1px solid #29354d;border-radius:14px;padding:28px;max-width:560px;width:100%}h1{margin:0 0 6px;font-size:22px}p.sub{color:#94a3b8;font-size:13px;margin:0 0 22px}label{display:block;font-size:13px;margin:12px 0 5px;color:#cbd5e1}input{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:8px;border:1px solid #334155;background:#0f141f;color:#f8fafc;font-size:14px}button{margin-top:20px;background:#2563eb;color:#fff;border:0;padding:11px 18px;border-radius:8px;font-weight:600;cursor:pointer;margin-right:8px}</style></head><body><div class='card'>");
         sb.AppendLine($"<h1>{WebUtility.HtmlEncode(formTitle)}</h1><p class='sub'>Generated offline by Lunaris PDF (Blue Moon Foundation)</p><form onsubmit='event.preventDefault();window.print();'>");

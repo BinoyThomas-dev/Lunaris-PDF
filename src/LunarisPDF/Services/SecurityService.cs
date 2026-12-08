@@ -77,7 +77,7 @@ public static class SecurityService
     public static bool IsValidEmailAddress(string email)
     {
         if (string.IsNullOrWhiteSpace(email) || email.Length > 254) return false;
-        if (email.Any(c => char.IsControl(c) || c == '?' || c == '&' || c == '/' || c == '\' || c == ' ')) return false;
+        if (email.Any(c => char.IsControl(c) || c == '?' || c == '&' || c == '/' || c == '\\' || c == ' ')) return false;
         try
         {
             var addr = new System.Net.Mail.MailAddress(email);
