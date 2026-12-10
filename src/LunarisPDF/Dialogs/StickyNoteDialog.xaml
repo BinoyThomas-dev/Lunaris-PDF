@@ -3,14 +3,14 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Add Sticky Note — Lunaris PDF" Width="430" Height="320"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
-        Background="{StaticResource BgPrimaryBrush}" Foreground="{StaticResource TextPrimaryBrush}">
+        Background="{StaticResource BgPrimaryBrush}" Foreground="{DynamicResource TextPrimaryBrush}">
     <Grid Margin="20">
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
         <TextBlock Text="Add Sticky Note" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,12"/>
         <StackPanel Grid.Row="1">
-            <TextBlock Text="Author" FontSize="12" Foreground="{StaticResource TextMutedBrush}"/><TextBox x:Name="AuthorBox" Text="Reviewer" Style="{StaticResource ModernTextBox}" Margin="0,2,0,8"/>
-            <TextBlock Text="Note" FontSize="12" Foreground="{StaticResource TextMutedBrush}"/><TextBox x:Name="NoteBox" Height="56" TextWrapping="Wrap" AcceptsReturn="True" Style="{StaticResource ModernTextBox}" Margin="0,2,0,8"/>
-            <TextBlock Text="Corner" FontSize="12" Foreground="{StaticResource TextMutedBrush}"/><ComboBox x:Name="CornerCombo" Style="{StaticResource ModernComboBox}" SelectedIndex="0"><ComboBoxItem Content="Top-Right"/><ComboBoxItem Content="Top-Left"/><ComboBoxItem Content="Bottom-Right"/><ComboBoxItem Content="Bottom-Left"/></ComboBox>
+            <TextBlock Text="Author" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/><TextBox x:Name="AuthorBox" Text="Reviewer" Style="{StaticResource ModernTextBox}" Margin="0,2,0,8"/>
+            <TextBlock Text="Note" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/><TextBox x:Name="NoteBox" Height="56" TextWrapping="Wrap" AcceptsReturn="True" Style="{StaticResource ModernTextBox}" Margin="0,2,0,8"/>
+            <TextBlock Text="Corner" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/><ComboBox x:Name="CornerCombo" Style="{StaticResource ModernComboBox}" SelectedIndex="0"><ComboBoxItem Content="Top-Right"/><ComboBoxItem Content="Top-Left"/><ComboBoxItem Content="Bottom-Right"/><ComboBoxItem Content="Bottom-Left"/></ComboBox>
         </StackPanel>
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
             <Button Content="Cancel" Style="{StaticResource ToolbarButton}" Click="Cancel_Click" Margin="0,0,8,0"/>

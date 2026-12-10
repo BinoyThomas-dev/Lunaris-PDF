@@ -3,11 +3,11 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Document Properties — Lunaris PDF" Width="480" Height="390"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
-        Background="{StaticResource BgPrimaryBrush}" Foreground="{StaticResource TextPrimaryBrush}">
+        Background="{StaticResource BgPrimaryBrush}" Foreground="{DynamicResource TextPrimaryBrush}">
     <Grid Margin="20">
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
         <TextBlock Text="Document Properties" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,12"/>
-        <Border Grid.Row="1" Background="{StaticResource BgSurfaceBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="14">
+        <Border Grid.Row="1" Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="14">
             <StackPanel x:Name="PropsPanel"/>
         </Border>
         <Button Grid.Row="2" Content="Close" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Right" Margin="0,14,0,0" Click="Close_Click"/>

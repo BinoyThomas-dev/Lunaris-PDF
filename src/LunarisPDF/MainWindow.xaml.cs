@@ -1,10 +1,11 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using LunarisPDF.Dialogs;
 using LunarisPDF.Helpers;
 using LunarisPDF.Models;
@@ -30,13 +31,20 @@ public partial class MainWindow : Window
     private readonly ObservableCollection<SearchHit> _searchHits = new();
     private readonly ObservableCollection<string> _recentFiles = new();
     private readonly Dictionary<string, string> _undoBackups = new(StringComparer.OrdinalIgnoreCase);
+    private readonly DispatcherTimer _autoSaveTimer = new();
 
     private DocumentTabState? _activeTab;
     private AppSettings _settings = new();
     private UpdateInfo? _pendingUpdate;
     private CancellationTokenSource? _thumbCts;
     private bool _suppressThumbSelection;
+    private bool _suppressZoomSlider;
     private bool _isFullScreen;
+
+    // Interactive Select & Edit Text Mode state
+    private bool _isSelectEditMode;
+    private bool _isDraggingSelection;
+    private System.Windows.Point _dragStart;
 
     public MainWindow()
     {
@@ -51,23 +59,26 @@ public partial class MainWindow : Window
         AutoUpdateMenuItem.IsChecked = _settings.AutoCheckUpdates;
 
         ConfigureStoreAwareUi();
+        UpdateThemeButtonLabel();
+        UpdateAutoSaveUi();
+        ConfigureAutoSaveTimer();
         UpdateSpreadButtonLabel();
         UpdateReadingModeButtonLabel();
         RefreshRecentFilesUi();
-        SourceInitialized += (_, _) => WindowsThemeHelper.ApplyWindows11DarkChrome(this);
+        SourceInitialized += (_, _) => WindowsThemeHelper.ApplyWindowTheme(this, _settings.Theme == AppThemeMode.Dark);
     }
 
     private void ConfigureStoreAwareUi()
     {
         bool isStore = StoreEnvironmentService.IsMicrosoftStoreInstall;
-        string hwHint = StoreEnvironmentService.IsLowHardwareMachine ? " â€¢ Eco Mode" : "";
+        string hwHint = StoreEnvironmentService.IsLowHardwareMachine ? " \u2022 Eco Mode" : "";
         VersionStatusText.Text = isStore
-            ? $"Blue Moon Foundation â€¢ v{App.CurrentVersion} â€¢ Microsoft Store{hwHint}"
-            : $"Blue Moon Foundation â€¢ v{App.CurrentVersion}{hwHint}";
+            ? $"Blue Moon Foundation \u2022 v{App.CurrentVersion} \u2022 Microsoft Store{hwHint}"
+            : $"Blue Moon Foundation \u2022 v{App.CurrentVersion}{hwHint}";
 
         HomeSubtitleText.Text = isStore
-            ? "Blue Moon Foundation â€¢ Microsoft Store Edition (Automatic Background Updates)"
-            : "Blue Moon Foundation â€¢ 100% Offline PDF Reader, Converter & Studio";
+            ? "Blue Moon Foundation \u2022 Microsoft Store Edition (Automatic Background Updates)"
+            : "Blue Moon Foundation \u2022 100% Offline PDF Reader, Converter & Studio";
 
         if (isStore)
         {
@@ -77,9 +88,226 @@ public partial class MainWindow : Window
         }
     }
 
+    // =========================================================================
+    // Ribbon Tab Switching & Light / Dark Display Mode
+    // =========================================================================
+
+    private void RibbonTab_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not System.Windows.Controls.Button clicked) return;
+
+        var tabs = new[] { TabHomeBtn, TabEditBtn, TabConvertBtn, TabOrganizeBtn, TabProtectBtn, TabViewBtn };
+        foreach (var b in tabs) b.Tag = b == clicked ? "Active" : null;
+
+        RibbonHome.Visibility = clicked == TabHomeBtn ? Visibility.Visible : Visibility.Collapsed;
+        RibbonEdit.Visibility = clicked == TabEditBtn ? Visibility.Visible : Visibility.Collapsed;
+        RibbonConvert.Visibility = clicked == TabConvertBtn ? Visibility.Visible : Visibility.Collapsed;
+        RibbonOrganize.Visibility = clicked == TabOrganizeBtn ? Visibility.Visible : Visibility.Collapsed;
+        RibbonProtect.Visibility = clicked == TabProtectBtn ? Visibility.Visible : Visibility.Collapsed;
+        RibbonView.Visibility = clicked == TabViewBtn ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void ToggleTheme_Click(object sender, RoutedEventArgs e)
+    {
+        _settings.Theme = _settings.Theme == AppThemeMode.Dark ? AppThemeMode.Light : AppThemeMode.Dark;
+        _settings.Save();
+        App.ApplyTheme(_settings.Theme);
+        UpdateThemeButtonLabel();
+        RebuildTabStrip();
+        SetStatus(_settings.Theme == AppThemeMode.Light ? "Switched to Light Mode." : "Switched to Dark Mode.");
+    }
+
+    private void UpdateThemeButtonLabel()
+    {
+        ThemeToggleBtn.Content = _settings.Theme == AppThemeMode.Dark
+            ? "\u2600 Light Mode"
+            : "\u263E Dark Mode";
+    }
+
+    // =========================================================================
+    // Local AutoSave with Configurable Interval
+    // =========================================================================
+
+    private void ConfigureAutoSaveTimer()
+    {
+        _autoSaveTimer.Stop();
+        _autoSaveTimer.Tick -= AutoSaveTimer_Tick;
+        _autoSaveTimer.Tick += AutoSaveTimer_Tick;
+
+        if (_settings.AutoSaveEnabled)
+        {
+            int mins = Math.Clamp(_settings.AutoSaveIntervalMinutes, 1, 60);
+            _autoSaveTimer.Interval = TimeSpan.FromMinutes(mins);
+            _autoSaveTimer.Start();
+        }
+    }
+
+    private void AutoSaveTimer_Tick(object? sender, EventArgs e)
+    {
+        if (!_settings.AutoSaveEnabled || _activeTab == null || !File.Exists(_activeTab.FilePath)) return;
+        string? saved = AutoSaveService.SaveLocalSnapshot(_activeTab.FilePath);
+        if (saved != null)
+            AutoSaveStatusText.Text = $"AutoSaved {DateTime.Now:HH:mm}";
+    }
+
+    private void ToggleAutoSave_Click(object sender, RoutedEventArgs e)
+    {
+        _settings.AutoSaveEnabled = !_settings.AutoSaveEnabled;
+        _settings.Save();
+        UpdateAutoSaveUi();
+        ConfigureAutoSaveTimer();
+        SetStatus(_settings.AutoSaveEnabled
+            ? $"Local AutoSave enabled (every {_settings.AutoSaveIntervalMinutes} min)."
+            : "Local AutoSave turned off.");
+    }
+
+    private void CycleAutoSaveInterval_Click(object sender, RoutedEventArgs e)
+    {
+        int[] presets = { 1, 2, 5, 10, 15 };
+        int idx = Array.IndexOf(presets, _settings.AutoSaveIntervalMinutes);
+        _settings.AutoSaveIntervalMinutes = presets[(idx + 1) % presets.Length];
+        _settings.AutoSaveEnabled = true;
+        _settings.Save();
+        UpdateAutoSaveUi();
+        ConfigureAutoSaveTimer();
+        SetStatus($"Local AutoSave interval set to {_settings.AutoSaveIntervalMinutes} minute(s).");
+    }
+
+    private void UpdateAutoSaveUi()
+    {
+        AutoSaveToggleBtn.Content = _settings.AutoSaveEnabled ? "ON" : "OFF";
+        AutoSaveToggleBtn.Background = _settings.AutoSaveEnabled
+            ? (System.Windows.Media.Brush)FindResource("SuccessBrush")
+            : (System.Windows.Media.Brush)FindResource("BgElevatedBrush");
+        AutoSaveToggleBtn.Foreground = _settings.AutoSaveEnabled
+            ? System.Windows.Media.Brushes.Black
+            : (System.Windows.Media.Brush)FindResource("TextMutedBrush");
+
+        AutoSaveIntervalBtn.Content = $"{_settings.AutoSaveIntervalMinutes}m";
+        AutoSaveStatusText.Text = _settings.AutoSaveEnabled
+            ? $"AutoSave: On ({_settings.AutoSaveIntervalMinutes}m)"
+            : "AutoSave: Off";
+    }
+
+    // =========================================================================
+    // Interactive Select-Text-in-PDF & Edit Directly
+    // =========================================================================
+
+    private void ToggleSelectEditMode_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_isSelectEditMode && !RequireActiveDocument()) return;
+        _isSelectEditMode = !_isSelectEditMode;
+        HomeSelectEditBtn.Tag = _isSelectEditMode ? "Active" : null;
+        EditTabSelectBtn.Tag = _isSelectEditMode ? "Active" : null;
+        SelectionCanvas.IsHitTestVisible = _isSelectEditMode;
+        SelectionCanvas.Cursor = _isSelectEditMode ? System.Windows.Input.Cursors.Cross : System.Windows.Input.Cursors.Arrow;
+        SelectionRect.Visibility = Visibility.Collapsed;
+        SetStatus(_isSelectEditMode
+            ? "Select & Edit Text active \u2014 drag a box over any text on the PDF page to edit, copy, or highlight it."
+            : "Select & Edit Text mode turned off.");
+    }
+
+    private void SelectionCanvas_MouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (!_isSelectEditMode || _activeTab == null || PageImage.ActualWidth < 10) return;
+        _isDraggingSelection = true;
+        _dragStart = e.GetPosition(SelectionCanvas);
+        Canvas.SetLeft(SelectionRect, _dragStart.X);
+        Canvas.SetTop(SelectionRect, _dragStart.Y);
+        SelectionRect.Width = 0;
+        SelectionRect.Height = 0;
+        SelectionRect.Visibility = Visibility.Visible;
+        SelectionCanvas.CaptureMouse();
+    }
+
+    private void SelectionCanvas_MouseMove(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        if (!_isDraggingSelection) return;
+        var pos = e.GetPosition(SelectionCanvas);
+        double x = Math.Clamp(Math.Min(pos.X, _dragStart.X), 0, SelectionCanvas.ActualWidth);
+        double y = Math.Clamp(Math.Min(pos.Y, _dragStart.Y), 0, SelectionCanvas.ActualHeight);
+        double r = Math.Clamp(Math.Max(pos.X, _dragStart.X), 0, SelectionCanvas.ActualWidth);
+        double b = Math.Clamp(Math.Max(pos.Y, _dragStart.Y), 0, SelectionCanvas.ActualHeight);
+        Canvas.SetLeft(SelectionRect, x);
+        Canvas.SetTop(SelectionRect, y);
+        SelectionRect.Width = Math.Max(1, r - x);
+        SelectionRect.Height = Math.Max(1, b - y);
+    }
+
+    private void SelectionCanvas_MouseUp(object sender, MouseButtonEventArgs e)
+    {
+        if (!_isDraggingSelection) return;
+        _isDraggingSelection = false;
+        SelectionCanvas.ReleaseMouseCapture();
+
+        double w = SelectionRect.Width;
+        double h = SelectionRect.Height;
+        double x = Canvas.GetLeft(SelectionRect);
+        double y = Canvas.GetTop(SelectionRect);
+        SelectionRect.Visibility = Visibility.Collapsed;
+
+        if (_activeTab == null || PageImage.ActualWidth < 10 || PageImage.ActualHeight < 10 || w < 8 || h < 8)
+            return;
+
+        double normLeft = Math.Clamp(x / PageImage.ActualWidth, 0, 1);
+        double normTop = Math.Clamp(y / PageImage.ActualHeight, 0, 1);
+        double normRight = Math.Clamp((x + w) / PageImage.ActualWidth, 0, 1);
+        double normBottom = Math.Clamp((y + h) / PageImage.ActualHeight, 0, 1);
+
+        var (extracted, fontPt) = _tools.ExtractSelectedRegionText(
+            _activeTab.FilePath, _activeTab.CurrentPage, normLeft, normTop, normRight, normBottom);
+
+        var dlg = new EditSelectedTextDialog(extracted, fontPt, _activeTab.CurrentPage) { Owner = this };
+        if (dlg.ShowDialog() != true) return;
+
+        if (dlg.Action == SelectedTextAction.CopyOnly)
+        {
+            if (!string.IsNullOrEmpty(dlg.EditedText)) System.Windows.Clipboard.SetText(dlg.EditedText);
+            SetStatus("Copied selected text to clipboard.");
+            return;
+        }
+
+        string tmp = SecurityService.CreatePrivateTempPdfPath();
+        try
+        {
+            if (_undoBackups.TryGetValue(_activeTab.FilePath, out var oldB)) SecurityService.SafeDeleteFile(oldB);
+            _undoBackups[_activeTab.FilePath] = SecurityService.CreateUndoBackup(_activeTab.FilePath);
+
+            if (dlg.Action == SelectedTextAction.HighlightOnly)
+            {
+                _tools.HighlightNormalizedRegion(_activeTab.FilePath, _activeTab.CurrentPage, normLeft, normTop, normRight, normBottom, tmp);
+                SetStatus($"Highlighted selected text on page {_activeTab.CurrentPage}. Press Ctrl+Z to undo.");
+            }
+            else
+            {
+                _tools.ReplaceTextInNormalizedRegion(
+                    _activeTab.FilePath, _activeTab.CurrentPage,
+                    normLeft, normTop, normRight, normBottom,
+                    dlg.EditedText, dlg.FontSizePt, dlg.TextColorName, dlg.BackgroundFillName, tmp);
+                SetStatus($"Updated selected text on page {_activeTab.CurrentPage}. Press Ctrl+Z to undo.");
+            }
+
+            SecurityService.AtomicReplaceFile(tmp, _activeTab.FilePath);
+            _renderer.InvalidateFileCache(_activeTab.FilePath);
+            RenderActivePage();
+            _ = LoadThumbnailsAsync(_activeTab);
+        }
+        catch (Exception ex)
+        {
+            System.Windows.MessageBox.Show($"Could not apply text edit:\n{ex.Message}", "Edit Selected Text", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        finally { SecurityService.SafeDeleteFile(tmp); }
+    }
+
+    // =========================================================================
+    // Startup, Reading Mode, Updates & Document Lifecycle
+    // =========================================================================
+
     public void RunPostStartupChecks()
     {
         SecurityService.CleanupStaleTempFiles();
+        AutoSaveService.CleanupOldSnapshots();
+
         if (!string.Equals(_settings.LastSeenVersion, App.CurrentVersion, StringComparison.OrdinalIgnoreCase))
         {
             _settings.LastSeenVersion = App.CurrentVersion;
@@ -87,7 +315,6 @@ public partial class MainWindow : Window
             Dispatcher.BeginInvoke(() => new WhatsNewDialog { Owner = this }.ShowDialog());
         }
 
-        // Only poll GitHub Releases for standalone installs; Store installs update silently via Windows Store.
         if (!StoreEnvironmentService.IsMicrosoftStoreInstall && _settings.AutoCheckUpdates)
             _ = CheckForUpdatesAsync(silentIfUpToDate: true);
     }
@@ -97,7 +324,7 @@ public partial class MainWindow : Window
         _recentFiles.Clear();
         foreach (var f in _settings.RecentFiles.Where(File.Exists)) _recentFiles.Add(f);
         if (_recentFiles.Count == 0)
-            _recentFiles.Add("(No recent PDF files yet â€” drag & drop a PDF or Office document anywhere, or click Open PDF)");
+            _recentFiles.Add("(No recent PDF files yet \u2014 drag & drop a PDF or Office document anywhere, or click Open PDF)");
     }
 
     private void UpdateSpreadButtonLabel() => SpreadBtn.Content = _settings.TwoPageView ? "1-Page" : "2-Page";
@@ -106,10 +333,10 @@ public partial class MainWindow : Window
     {
         ReadingModeCycleBtn.Content = _settings.ReadingMode switch
         {
-            ReadingMode.Sepia => "ðŸ“œ Sepia",
-            ReadingMode.SmartDark => "â˜¾ Smart Dark",
-            ReadingMode.InkSaver => "ðŸ–¨ Ink Saver",
-            _ => "â˜€ Daylight"
+            ReadingMode.Sepia => "\u2615 Sepia",
+            ReadingMode.SmartDark => "\u263E Smart Dark",
+            ReadingMode.InkSaver => "\u2399 Ink Saver",
+            _ => "\u2600 Daylight"
         };
     }
 
@@ -195,14 +422,14 @@ public partial class MainWindow : Window
                 FileSizeBytes = new FileInfo(fullPath).Length,
                 PageCount = count,
                 CurrentPage = Math.Clamp(startPage, 1, Math.Max(1, count)),
-                Zoom = Math.Clamp(zoom, 0.5, 3.0)
+                Zoom = Math.Clamp(zoom, 0.5, 2.5)
             };
             _tabs.Add(tab);
             _settings.RecordRecentFile(fullPath);
             RefreshRecentFilesUi();
             RebuildTabStrip();
             ActivateTab(tab);
-            SetStatus($"Opened {tab.Title} â€¢ {count} pages â€¢ {tab.FileSizeBytes / 1024.0:F1} KB");
+            SetStatus($"Opened {tab.Title} \u2022 {count} pages \u2022 {tab.FileSizeBytes / 1024.0:F1} KB");
         }
         catch (Exception ex) { System.Windows.MessageBox.Show($"Could not open PDF:\n{ex.Message}", "Lunaris PDF", MessageBoxButton.OK, MessageBoxImage.Error); }
     }
@@ -211,7 +438,7 @@ public partial class MainWindow : Window
     {
         TabStrip.Children.Clear();
         bool onHome = HomeOverlay.Visibility == Visibility.Visible;
-        HomeTabBtn.Background = onHome ? (System.Windows.Media.Brush)FindResource("BgElevatedBrush") : System.Windows.Media.Brushes.Transparent;
+        HomeTabBtn.Background = onHome ? (System.Windows.Media.Brush)FindResource("BgRibbonBrush") : System.Windows.Media.Brushes.Transparent;
 
         foreach (var tab in _tabs)
         {
@@ -219,10 +446,10 @@ public partial class MainWindow : Window
 
             var container = new Border
             {
-                Background = isActive ? (System.Windows.Media.Brush)FindResource("BgElevatedBrush") : System.Windows.Media.Brushes.Transparent,
+                Background = isActive ? (System.Windows.Media.Brush)FindResource("BgRibbonBrush") : System.Windows.Media.Brushes.Transparent,
                 BorderBrush = isActive ? (System.Windows.Media.Brush)FindResource("AccentBrush") : (System.Windows.Media.Brush)FindResource("BorderSubtleBrush"),
                 BorderThickness = new Thickness(0, 0, 0, isActive ? 2 : 0),
-                CornerRadius = new CornerRadius(7, 7, 0, 0),
+                CornerRadius = new CornerRadius(8, 8, 0, 0),
                 Padding = new Thickness(6, 2, 4, 2),
                 Margin = new Thickness(0, 0, 5, 0)
             };
@@ -242,15 +469,11 @@ public partial class MainWindow : Window
 
             var closeBtn = new System.Windows.Controls.Button
             {
-                Content = "Ã—",
+                Content = "\u00D7",
                 Style = (Style)FindResource("TabCloseButton"),
                 ToolTip = $"Close {tab.Title}"
             };
-            closeBtn.Click += (_, args) =>
-            {
-                args.Handled = true;
-                CloseTab(tab);
-            };
+            closeBtn.Click += (_, args) => { args.Handled = true; CloseTab(tab); };
 
             row.Children.Add(titleBtn);
             row.Children.Add(closeBtn);
@@ -280,13 +503,13 @@ public partial class MainWindow : Window
         }
     }
 
-    private void ShowHomeView() { HomeOverlay.Visibility = Visibility.Visible; Title = "Lunaris PDF â€” Home"; RebuildTabStrip(); }
+    private void ShowHomeView() { HomeOverlay.Visibility = Visibility.Visible; Title = "Lunaris PDF \u2014 Home"; RebuildTabStrip(); }
 
     private void ActivateTab(DocumentTabState tab)
     {
         _activeTab = tab;
         HomeOverlay.Visibility = Visibility.Collapsed;
-        Title = $"{tab.Title} â€” Lunaris PDF";
+        Title = $"{tab.Title} \u2014 Lunaris PDF";
         RebuildTabStrip();
         RenderActivePage();
         _ = LoadThumbnailsAsync(tab);
@@ -306,10 +529,22 @@ public partial class MainWindow : Window
 
         PageJumpBox.Text = _activeTab.CurrentPage.ToString();
         TotalPagesText.Text = $"/ {_activeTab.PageCount}";
-        ZoomIndicator.Text = $"{(int)(_activeTab.Zoom * 100)}%";
+        int pct = (int)Math.Round(_activeTab.Zoom * 100);
+        ZoomIndicator.Text = $"{pct}%";
+        _suppressZoomSlider = true;
+        ZoomSlider.Value = Math.Clamp(pct, 50, 250);
+        _suppressZoomSlider = false;
+
         _suppressThumbSelection = true;
         if (_activeTab.CurrentPage - 1 < _thumbnails.Count) ThumbnailList.SelectedIndex = _activeTab.CurrentPage - 1;
         _suppressThumbSelection = false;
+    }
+
+    private void ZoomSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (_suppressZoomSlider || _activeTab == null) return;
+        _activeTab.Zoom = Math.Clamp(e.NewValue / 100.0, 0.5, 2.5);
+        RenderActivePage();
     }
 
     private async Task LoadThumbnailsAsync(DocumentTabState tab)
@@ -325,10 +560,7 @@ public partial class MainWindow : Window
             if (token.IsCancellationRequested || _activeTab != tab) return;
             int idx = i;
             BitmapSource? thumb = null;
-            try
-            {
-                thumb = await Task.Run(() => _renderer.RenderThumbnail(tab.FilePath, idx), token);
-            }
+            try { thumb = await Task.Run(() => _renderer.RenderThumbnail(tab.FilePath, idx), token); }
             catch (OperationCanceledException) { return; }
             catch { continue; }
 
@@ -350,7 +582,7 @@ public partial class MainWindow : Window
     }
 
     // =========================================================================
-    // NEW v1.4.0: Bidirectional Office / Image Conversion Hub
+    // Office / Image Conversions & Organize Studio
     // =========================================================================
 
     private async void ConvertHub_Click(object sender, RoutedEventArgs e)
@@ -360,36 +592,16 @@ public partial class MainWindow : Window
 
         switch (hub.SelectedAction)
         {
-            case ConvertActionKind.WordToPdf:
-                await RunOfficeToPdfAsync("Word Documents (*.docx;*.doc)|*.docx;*.doc", "Select Word Document");
-                break;
-            case ConvertActionKind.ExcelToPdf:
-                await RunOfficeToPdfAsync("Excel Workbooks (*.xlsx;*.xls)|*.xlsx;*.xls", "Select Excel Workbook");
-                break;
-            case ConvertActionKind.PowerPointToPdf:
-                await RunOfficeToPdfAsync("PowerPoint Presentations (*.pptx;*.ppt)|*.pptx;*.ppt", "Select PowerPoint Presentation");
-                break;
-            case ConvertActionKind.ImagesToPdf:
-                RunImagesToPdf(hub.FitImagesToA4);
-                break;
-            case ConvertActionKind.PdfToWordEditable:
-                await RunPdfToOfficeAsync("docx_editable");
-                break;
-            case ConvertActionKind.PdfToWordExact:
-                await RunPdfToOfficeAsync("docx_exact");
-                break;
-            case ConvertActionKind.PdfToExcel:
-                await RunPdfToOfficeAsync("xlsx");
-                break;
-            case ConvertActionKind.PdfToPowerPoint:
-                await RunPdfToOfficeAsync("pptx");
-                break;
-            case ConvertActionKind.PdfToPng:
-                await RunPdfToImagesAsync("png");
-                break;
-            case ConvertActionKind.PdfToJpg:
-                await RunPdfToImagesAsync("jpg");
-                break;
+            case ConvertActionKind.WordToPdf: await RunOfficeToPdfAsync("Word Documents (*.docx;*.doc)|*.docx;*.doc", "Select Word Document"); break;
+            case ConvertActionKind.ExcelToPdf: await RunOfficeToPdfAsync("Excel Workbooks (*.xlsx;*.xls)|*.xlsx;*.xls", "Select Excel Workbook"); break;
+            case ConvertActionKind.PowerPointToPdf: await RunOfficeToPdfAsync("PowerPoint Presentations (*.pptx;*.ppt)|*.pptx;*.ppt", "Select PowerPoint Presentation"); break;
+            case ConvertActionKind.ImagesToPdf: RunImagesToPdf(hub.FitImagesToA4); break;
+            case ConvertActionKind.PdfToWordEditable: await RunPdfToOfficeAsync("docx_editable"); break;
+            case ConvertActionKind.PdfToWordExact: await RunPdfToOfficeAsync("docx_exact"); break;
+            case ConvertActionKind.PdfToExcel: await RunPdfToOfficeAsync("xlsx"); break;
+            case ConvertActionKind.PdfToPowerPoint: await RunPdfToOfficeAsync("pptx"); break;
+            case ConvertActionKind.PdfToPng: await RunPdfToImagesAsync("png"); break;
+            case ConvertActionKind.PdfToJpg: await RunPdfToImagesAsync("jpg"); break;
         }
     }
 
@@ -412,17 +624,12 @@ public partial class MainWindow : Window
         var check = SecurityService.ValidateOfficeFile(inputPath);
         if (!check.IsValid) { System.Windows.MessageBox.Show(check.Message, "Security Check", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
 
-        var save = new Microsoft.Win32.SaveFileDialog
-        {
-            Title = "Save Converted PDF",
-            Filter = "PDF Document (*.pdf)|*.pdf",
-            FileName = $"{Path.GetFileNameWithoutExtension(inputPath)}.pdf"
-        };
+        var save = new Microsoft.Win32.SaveFileDialog { Title = "Save Converted PDF", Filter = "PDF Document (*.pdf)|*.pdf", FileName = $"{Path.GetFileNameWithoutExtension(inputPath)}.pdf" };
         if (save.ShowDialog() != true) return;
 
         try
         {
-            SetStatus($"Converting {Path.GetFileName(inputPath)} â†’ PDF...");
+            SetStatus($"Converting {Path.GetFileName(inputPath)} \u2192 PDF...");
             var res = await Task.Run(() => _converter.ConvertOfficeToPdf(inputPath, save.FileName));
             OpenPdfFile(res.OutputPath);
             SetStatus($"Converted to PDF ({res.PagesProcessed} pages) via {res.EngineUsed}.");
@@ -430,7 +637,7 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             SetStatus("Conversion failed.");
-            System.Windows.MessageBox.Show($"Could not convert file:\n{ex.Message}", "Office â†’ PDF Conversion", MessageBoxButton.OK, MessageBoxImage.Warning);
+            System.Windows.MessageBox.Show($"Could not convert file:\n{ex.Message}", "Office to PDF Conversion", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 
@@ -457,7 +664,7 @@ public partial class MainWindow : Window
 
         try
         {
-            SetStatus($"Exporting {Path.GetFileName(srcPdf)} â†’ {label}...");
+            SetStatus($"Exporting {Path.GetFileName(srcPdf)} \u2192 {label}...");
             var res = await Task.Run(() => mode switch
             {
                 "xlsx" => _converter.ConvertPdfToExcel(srcPdf, save.FileName),
@@ -465,7 +672,7 @@ public partial class MainWindow : Window
                 "docx_exact" => _converter.ConvertPdfToWord(srcPdf, save.FileName, preserveVisualLayoutAsImages: true),
                 _ => _converter.ConvertPdfToWord(srcPdf, save.FileName, preserveVisualLayoutAsImages: false)
             });
-            SetStatus($"Exported {res.PagesProcessed} page(s) â†’ {Path.GetFileName(res.OutputPath)}");
+            SetStatus($"Exported {res.PagesProcessed} page(s) \u2192 {Path.GetFileName(res.OutputPath)}");
             System.Windows.MessageBox.Show($"Export complete!\n\nFile: {res.OutputPath}\nEngine: {res.EngineUsed}\nPages: {res.PagesProcessed}", "Export Complete", MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception ex)
@@ -486,10 +693,6 @@ public partial class MainWindow : Window
         System.Windows.MessageBox.Show($"Exported {count} {format.ToUpperInvariant()} image(s) to:\n{folderDlg.SelectedPath}", "Export Complete", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
-    // =========================================================================
-    // NEW v1.4.0: Update, Restructure & Optimize PDF Studio + Undo (Ctrl+Z)
-    // =========================================================================
-
     private async void OrganizePages_Click(object sender, RoutedEventArgs e)
     {
         if (!RequireActiveDocument()) return;
@@ -500,11 +703,7 @@ public partial class MainWindow : Window
         string targetPath = _activeTab.FilePath;
         if (!dlg.ApplyInPlace)
         {
-            var save = new Microsoft.Win32.SaveFileDialog
-            {
-                Filter = "PDF Document (*.pdf)|*.pdf",
-                FileName = $"{Path.GetFileNameWithoutExtension(_activeTab.FilePath)}_restructured.pdf"
-            };
+            var save = new Microsoft.Win32.SaveFileDialog { Filter = "PDF Document (*.pdf)|*.pdf", FileName = $"{Path.GetFileNameWithoutExtension(_activeTab.FilePath)}_restructured.pdf" };
             if (save.ShowDialog() != true) return;
             targetPath = save.FileName;
         }
@@ -526,8 +725,7 @@ public partial class MainWindow : Window
 
             if (dlg.ApplyInPlace)
             {
-                if (_undoBackups.TryGetValue(_activeTab.FilePath, out var oldBackup))
-                    SecurityService.SafeDeleteFile(oldBackup);
+                if (_undoBackups.TryGetValue(_activeTab.FilePath, out var oldBackup)) SecurityService.SafeDeleteFile(oldBackup);
                 _undoBackups[_activeTab.FilePath] = SecurityService.CreateUndoBackup(_activeTab.FilePath);
 
                 SecurityService.AtomicReplaceFile(tempOut, _activeTab.FilePath);
@@ -551,11 +749,7 @@ public partial class MainWindow : Window
             SetStatus("Restructure failed.");
             System.Windows.MessageBox.Show($"Could not restructure PDF:\n{ex.Message}", "Organize Pages", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
-        finally
-        {
-            SecurityService.SafeDeleteFile(tempOut);
-            SecurityService.SafeDeleteFile(tempOpt);
-        }
+        finally { SecurityService.SafeDeleteFile(tempOut); SecurityService.SafeDeleteFile(tempOpt); }
     }
 
     private void UndoLastEdit_Click(object sender, RoutedEventArgs e)
@@ -578,14 +772,11 @@ public partial class MainWindow : Window
             _ = LoadThumbnailsAsync(_activeTab);
             SetStatus($"Restored previous version of {_activeTab.Title}.");
         }
-        catch (Exception ex)
-        {
-            System.Windows.MessageBox.Show($"Undo failed:\n{ex.Message}", "Undo", MessageBoxButton.OK, MessageBoxImage.Warning);
-        }
+        catch (Exception ex) { System.Windows.MessageBox.Show($"Undo failed:\n{ex.Message}", "Undo", MessageBoxButton.OK, MessageBoxImage.Warning); }
     }
 
     // =========================================================================
-    // Core Tools & Features
+    // Core Tools & Navigation
     // =========================================================================
 
     private void CreatePdf_Click(object sender, RoutedEventArgs e)
@@ -612,11 +803,7 @@ public partial class MainWindow : Window
         if (pickB.ShowDialog() != true) return;
         var vA = SecurityService.ValidatePdfFile(fileA);
         var vB = SecurityService.ValidatePdfFile(pickB.FileName);
-        if (!vA.IsValid || !vB.IsValid)
-        {
-            System.Windows.MessageBox.Show(!vA.IsValid ? vA.Message : vB.Message, "Security Check", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
+        if (!vA.IsValid || !vB.IsValid) { System.Windows.MessageBox.Show(!vA.IsValid ? vA.Message : vB.Message, "Security Check", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
         new CompareDialog(fileA, pickB.FileName) { Owner = this }.ShowDialog();
     }
 
@@ -627,7 +814,6 @@ public partial class MainWindow : Window
         if (dlg.ShowDialog() != true) return;
         var save = new Microsoft.Win32.SaveFileDialog { Filter = "PDF Document (*.pdf)|*.pdf", FileName = $"{Path.GetFileNameWithoutExtension(_activeTab!.FilePath)}_redacted.pdf" };
         if (save.ShowDialog() != true) return;
-
         _tools.RedactPagePermanently(_activeTab.FilePath, _activeTab.CurrentPage, dlg.TopPercent, dlg.HeightPercent, save.FileName);
         OpenPdfFile(save.FileName, _activeTab.CurrentPage);
         SetStatus($"Permanently redacted page {_activeTab.CurrentPage} and saved copy.");
@@ -651,7 +837,7 @@ public partial class MainWindow : Window
         _tools.CreateWebFormAndPdf(dlg.FormTitle, dlg.FieldLabels, htmlPath, pdfPath);
         OpenPdfFile(pdfPath);
         SetStatus($"Generated {Path.GetFileName(htmlPath)} and {Path.GetFileName(pdfPath)}");
-        System.Windows.MessageBox.Show($"Created both files:\nâ€¢ {htmlPath}\nâ€¢ {pdfPath}", "Web Form & PDF Ready", MessageBoxButton.OK, MessageBoxImage.Information);
+        System.Windows.MessageBox.Show($"Created both files:\n\u2022 {htmlPath}\n\u2022 {pdfPath}", "Web Form & PDF Ready", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     private async void OcrScan_Click(object sender, RoutedEventArgs e)
@@ -669,14 +855,10 @@ public partial class MainWindow : Window
             SetStatus("Running offline Windows OCR on scanned PDF...");
             var (_, pages) = await _ocr.RunOfflineOcrToEditablePdfAsync(_activeTab.FilePath, outPdf, outTxt);
             OpenPdfFile(outPdf);
-            SetStatus($"OCR completed ({pages} page(s)) â†’ saved editable PDF & .txt");
-            System.Windows.MessageBox.Show($"Offline OCR complete for {pages} page(s)!\nâ€¢ {outPdf}\nâ€¢ {outTxt}", "OCR Complete", MessageBoxButton.OK, MessageBoxImage.Information);
+            SetStatus($"OCR completed ({pages} page(s)) \u2192 saved editable PDF & .txt");
+            System.Windows.MessageBox.Show($"Offline OCR complete for {pages} page(s)!\n\u2022 {outPdf}\n\u2022 {outTxt}", "OCR Complete", MessageBoxButton.OK, MessageBoxImage.Information);
         }
-        catch (Exception ex)
-        {
-            SetStatus("OCR failed.");
-            System.Windows.MessageBox.Show(ex.Message, "Offline OCR", MessageBoxButton.OK, MessageBoxImage.Warning);
-        }
+        catch (Exception ex) { SetStatus("OCR failed."); System.Windows.MessageBox.Show(ex.Message, "Offline OCR", MessageBoxButton.OK, MessageBoxImage.Warning); }
     }
 
     private void HomeTab_Click(object sender, RoutedEventArgs e) => ShowHomeView();
@@ -692,7 +874,17 @@ public partial class MainWindow : Window
     private void Preferences_Click(object sender, RoutedEventArgs e)
     {
         var dlg = new PreferencesDialog(_settings) { Owner = this };
-        if (dlg.ShowDialog() == true) { AutoUpdateMenuItem.IsChecked = _settings.AutoCheckUpdates; UpdateSpreadButtonLabel(); if (dlg.RecentCleared) RefreshRecentFilesUi(); RenderActivePage(); }
+        if (dlg.ShowDialog() == true)
+        {
+            AutoUpdateMenuItem.IsChecked = _settings.AutoCheckUpdates;
+            UpdateThemeButtonLabel();
+            UpdateAutoSaveUi();
+            ConfigureAutoSaveTimer();
+            UpdateSpreadButtonLabel();
+            if (dlg.RecentCleared) RefreshRecentFilesUi();
+            RebuildTabStrip();
+            RenderActivePage();
+        }
     }
 
     private void ToggleAutoUpdate_Click(object sender, RoutedEventArgs e) { _settings.AutoCheckUpdates = AutoUpdateMenuItem.IsChecked; _settings.Save(); }
@@ -818,7 +1010,7 @@ public partial class MainWindow : Window
         SetStatus("Optimizing PDF...");
         var res = await Task.Run(() => _optimizer.Optimize(_activeTab.FilePath, save.FileName, dlg.SelectedPreset));
         OpenPdfFile(res.OutputPath);
-        string msg = $"Optimized: {res.OriginalBytes / 1024.0:F1} KB â†’ {res.OptimizedBytes / 1024.0:F1} KB ({res.SavingsPercent:F1}% smaller)";
+        string msg = $"Optimized: {res.OriginalBytes / 1024.0:F1} KB \u2192 {res.OptimizedBytes / 1024.0:F1} KB ({res.SavingsPercent:F1}% smaller)";
         SetStatus(msg);
         System.Windows.MessageBox.Show(msg, "PDF Optimized", MessageBoxButton.OK, MessageBoxImage.Information);
     }
@@ -904,7 +1096,7 @@ public partial class MainWindow : Window
     private void PageJumpBox_KeyDown(object sender, System.Windows.Input.KeyEventArgs e) { if (e.Key == Key.Enter && _activeTab != null && int.TryParse(PageJumpBox.Text.Trim(), out int t)) { _activeTab.CurrentPage = Math.Clamp(t, 1, _activeTab.PageCount); RenderActivePage(); } }
     private void PrevPage_Click(object sender, RoutedEventArgs e) { if (_activeTab != null && _activeTab.CurrentPage > 1) { _activeTab.CurrentPage = Math.Max(1, _activeTab.CurrentPage - (_settings.TwoPageView ? 2 : 1)); RenderActivePage(); } }
     private void NextPage_Click(object sender, RoutedEventArgs e) { if (_activeTab != null && _activeTab.CurrentPage < _activeTab.PageCount) { _activeTab.CurrentPage = Math.Min(_activeTab.PageCount, _activeTab.CurrentPage + (_settings.TwoPageView ? 2 : 1)); RenderActivePage(); } }
-    private void ZoomIn_Click(object sender, RoutedEventArgs e) { if (_activeTab != null) { _activeTab.Zoom = Math.Min(3.0, _activeTab.Zoom + 0.2); RenderActivePage(); } }
+    private void ZoomIn_Click(object sender, RoutedEventArgs e) { if (_activeTab != null) { _activeTab.Zoom = Math.Min(2.5, _activeTab.Zoom + 0.2); RenderActivePage(); } }
     private void ZoomOut_Click(object sender, RoutedEventArgs e) { if (_activeTab != null) { _activeTab.Zoom = Math.Max(0.5, _activeTab.Zoom - 0.2); RenderActivePage(); } }
     private void ResetZoom_Click(object sender, RoutedEventArgs e) { if (_activeTab != null) { _activeTab.Zoom = 1.0; RenderActivePage(); } }
     private void RotatePage_Click(object sender, RoutedEventArgs e) => RotateCurrentPage(90);
@@ -990,6 +1182,7 @@ public partial class MainWindow : Window
 
     private void Window_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
+        _autoSaveTimer.Stop();
         _thumbCts?.Cancel();
         foreach (var b in _undoBackups.Values) SecurityService.SafeDeleteFile(b);
         _renderer.ClearCache();
@@ -997,4 +1190,3 @@ public partial class MainWindow : Window
         _settings.Save();
     }
 }
-

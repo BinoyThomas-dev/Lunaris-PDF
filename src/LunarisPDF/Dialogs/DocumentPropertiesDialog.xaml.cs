@@ -14,7 +14,7 @@ public partial class DocumentPropertiesDialog : Window
         AddRow("File Name", meta.FileName);
         AddRow("Location", meta.FullPath);
         AddRow("File Size", $"{meta.FileSizeBytes / 1024.0:F1} KB ({meta.FileSizeBytes:N0} bytes)");
-        AddRow("Pages & Format", $"{meta.PageCount} page(s) • {meta.PdfVersion}");
+        AddRow("Pages & Format", $"{meta.PageCount} page(s) \u2022 {meta.PdfVersion}");
         AddRow("Title", meta.Title);
         AddRow("Author", meta.Author);
         AddRow("Creator", meta.Creator);

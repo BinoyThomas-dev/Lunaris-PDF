@@ -3,14 +3,14 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Highlight Band — Lunaris PDF" Width="400" Height="270"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
-        Background="{StaticResource BgPrimaryBrush}" Foreground="{StaticResource TextPrimaryBrush}">
+        Background="{StaticResource BgPrimaryBrush}" Foreground="{DynamicResource TextPrimaryBrush}">
     <Grid Margin="20">
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
         <TextBlock Text="Highlight Region on Page" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,12"/>
         <StackPanel Grid.Row="1">
-            <TextBlock Text="Color" FontSize="12" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4"/>
+            <TextBlock Text="Color" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,4"/>
             <ComboBox x:Name="ColorCombo" Style="{StaticResource ModernComboBox}" SelectedIndex="0" Margin="0,0,0,10"><ComboBoxItem Content="Yellow"/><ComboBoxItem Content="Green"/><ComboBoxItem Content="Blue"/><ComboBoxItem Content="Pink"/></ComboBox>
-            <TextBlock Text="Vertical Position (% from top, 5–90)" FontSize="12" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4"/>
+            <TextBlock Text="Vertical Position (% from top, 5–90)" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,4"/>
             <TextBox x:Name="PosBox" Text="25" Style="{StaticResource ModernTextBox}"/>
         </StackPanel>
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">

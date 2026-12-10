@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Create New PDF from Scratch — Lunaris PDF" Width="600" Height="520"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
-        Background="{StaticResource BgPrimaryBrush}" Foreground="{StaticResource TextPrimaryBrush}">
+        Background="{StaticResource BgPrimaryBrush}" Foreground="{DynamicResource TextPrimaryBrush}">
     <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -15,7 +15,7 @@
 
         <StackPanel Margin="0,0,0,12">
             <TextBlock Text="Create New PDF from Scratch" FontSize="18" FontWeight="SemiBold"/>
-            <TextBlock Text="Supports automatic word-wrap, # Headings, ## Subheadings, - Bullets, and --- Page Breaks." FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" Margin="0,3,0,0"/>
+            <TextBlock Text="Supports automatic word-wrap, # Headings, ## Subheadings, - Bullets, and --- Page Breaks." FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,3,0,0"/>
         </StackPanel>
 
         <Grid Grid.Row="1" Margin="0,0,0,10">
@@ -24,11 +24,11 @@
                 <ColumnDefinition Width="180"/>
             </Grid.ColumnDefinitions>
             <StackPanel Grid.Column="0" Margin="0,0,10,0">
-                <TextBlock Text="Document Title" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4"/>
+                <TextBlock Text="Document Title" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,4"/>
                 <TextBox x:Name="TitleBox" Style="{StaticResource ModernTextBox}" Text="Untitled Document"/>
             </StackPanel>
             <StackPanel Grid.Column="1">
-                <TextBlock Text="Author (Optional)" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4"/>
+                <TextBlock Text="Author (Optional)" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,4"/>
                 <TextBox x:Name="AuthorBox" Style="{StaticResource ModernTextBox}" Text=""/>
             </StackPanel>
         </Grid>
@@ -39,14 +39,14 @@
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
             <StackPanel Grid.Column="0" Margin="0,0,10,0">
-                <TextBlock Text="Page Size" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4"/>
+                <TextBlock Text="Page Size" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,4"/>
                 <ComboBox x:Name="PageSizeBox" Style="{StaticResource ModernComboBox}" SelectedIndex="0">
                     <ComboBoxItem Content="A4"/>
                     <ComboBoxItem Content="Letter"/>
                 </ComboBox>
             </StackPanel>
             <StackPanel Grid.Column="1">
-                <TextBlock Text="Font Family" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4"/>
+                <TextBlock Text="Font Family" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,4"/>
                 <ComboBox x:Name="FontBox" Style="{StaticResource ModernComboBox}" SelectedIndex="0">
                     <ComboBoxItem Content="Arial"/>
                     <ComboBoxItem Content="Segoe UI"/>
@@ -58,7 +58,7 @@
 
         <Grid Grid.Row="3">
             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-            <TextBlock Text="Document Content" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4"/>
+            <TextBlock Text="Document Content" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,4"/>
             <TextBox x:Name="BodyBox" Grid.Row="1" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Style="{StaticResource ModernTextBox}"/>
         </Grid>
 

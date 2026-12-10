@@ -80,7 +80,7 @@ public sealed class PdfToolsService
             }
             if (!string.IsNullOrWhiteSpace(author))
             {
-                gfx.DrawString($"{author}  •  {DateTime.Now:MMMM d, yyyy}", subFont, XBrushes.DimGray, new XRect(margin, y, maxW, 18), XStringFormats.TopLeft);
+                gfx.DrawString($"{author}  \u2022  {DateTime.Now:MMMM d, yyyy}", subFont, XBrushes.DimGray, new XRect(margin, y, maxW, 18), XStringFormats.TopLeft);
                 y += 20;
             }
             gfx.DrawLine(new XPen(XColor.FromArgb(255, 203, 213, 225), 1), margin, y + 2, page.Width - margin, y + 2);
@@ -108,7 +108,7 @@ public sealed class PdfToolsService
             }
             else if (trimmed.StartsWith("- ") || trimmed.StartsWith("* "))
             {
-                indent = 16; renderText = "•  " + trimmed[2..];
+                indent = 16; renderText = "\u2022  " + trimmed[2..];
             }
 
             double lineH = activeFont.Size * 1.5;
@@ -345,7 +345,7 @@ public sealed class PdfToolsService
         double x = corner.Contains("Right") ? page.Width - boxW - 32 : 32;
         double y = corner.Contains("Bottom") ? page.Height - boxH - 42 : 36;
         gfx.DrawRoundedRectangle(new XPen(XColor.FromArgb(255, 202, 138, 4), 1.2), new XSolidBrush(XColor.FromArgb(235, 254, 249, 195)), x, y, boxW, boxH, 6, 6);
-        gfx.DrawString($"Note • {(string.IsNullOrWhiteSpace(author) ? "Lunaris PDF" : author)}", new XFont("Arial", 8.5, XFontStyle.Bold), XBrushes.SaddleBrown, new XRect(x + 8, y + 6, boxW - 16, 14), XStringFormats.TopLeft);
+        gfx.DrawString($"Note \u2022 {(string.IsNullOrWhiteSpace(author) ? "Lunaris PDF" : author)}", new XFont("Arial", 8.5, XFontStyle.Bold), XBrushes.SaddleBrown, new XRect(x + 8, y + 6, boxW - 16, 14), XStringFormats.TopLeft);
         gfx.DrawString(noteText, new XFont("Arial", 8.5, XFontStyle.Regular), XBrushes.Black, new XRect(x + 8, y + 22, boxW - 16, boxH - 28), XStringFormats.TopLeft);
         doc.Save(outputPath);
     }
@@ -386,7 +386,7 @@ public sealed class PdfToolsService
         double x = page.Width - w - 48, y = page.Height - h - 64;
         gfx.DrawImage(xImg, x, y, w, h);
         if (!string.IsNullOrWhiteSpace(signerLabel))
-            gfx.DrawString($"{signerLabel} • {DateTime.Now:yyyy-MM-dd}", new XFont("Arial", 8.5, XFontStyle.Regular), XBrushes.DimGray, new XRect(x, y + h + 3, w + 20, 16), XStringFormats.TopLeft);
+            gfx.DrawString($"{signerLabel} \u2022 {DateTime.Now:yyyy-MM-dd}", new XFont("Arial", 8.5, XFontStyle.Regular), XBrushes.DimGray, new XRect(x, y + h + 3, w + 20, 16), XStringFormats.TopLeft);
         doc.Save(outputPath);
     }
 
@@ -479,4 +479,106 @@ public sealed class PdfToolsService
         if (sb.Length > 0) lines.Add(sb.ToString());
         return lines;
     }
+
+    public (string Text, double AvgFontSize) ExtractSelectedRegionText(
+        string pdfPath, int pageNumberOneBased,
+        double normLeft, double normTop, double normRight, double normBottom)
+    {
+        try
+        {
+            using var pdf = UglyToad.PdfPig.PdfDocument.Open(pdfPath);
+            if (pageNumberOneBased < 1 || pageNumberOneBased > pdf.NumberOfPages)
+                return ("", 11.0);
+            var page = pdf.GetPage(pageNumberOneBased);
+            double pw = page.Width;
+            double ph = page.Height;
+
+            // Convert top-down normalized coordinates to PdfPig bottom-up coordinates
+            double selLeft = Math.Min(normLeft, normRight) * pw;
+            double selRight = Math.Max(normLeft, normRight) * pw;
+            double selTopPdf = ph * (1.0 - Math.Min(normTop, normBottom));
+            double selBottomPdf = ph * (1.0 - Math.Max(normTop, normBottom));
+
+            var matched = page.GetWords()
+                .Where(w =>
+                {
+                    double cx = (w.BoundingBox.Left + w.BoundingBox.Right) / 2.0;
+                    double cy = (w.BoundingBox.Bottom + w.BoundingBox.Top) / 2.0;
+                    return cx >= selLeft - 4 && cx <= selRight + 4 && cy >= selBottomPdf - 4 && cy <= selTopPdf + 4;
+                })
+                .OrderByDescending(w => Math.Round(w.BoundingBox.Bottom / 5.0) * 5.0)
+                .ThenBy(w => w.BoundingBox.Left)
+                .ToList();
+
+            if (matched.Count == 0) return ("", 11.0);
+            double avgPt = matched.SelectMany(w => w.Letters).Select(l => l.PointSize).DefaultIfEmpty(11.0).Average();
+            return (string.Join(" ", matched.Select(w => w.Text)), avgPt);
+        }
+        catch { return ("", 11.0); }
+    }
+
+    public void ReplaceTextInNormalizedRegion(
+        string inputPath, int pageNumberOneBased,
+        double normLeft, double normTop, double normRight, double normBottom,
+        string newText, double fontSize, string textColorName, string bgFillName, string outputPath)
+    {
+        using var doc = PdfReader.Open(inputPath, PdfDocumentOpenMode.Modify);
+        var page = doc.Pages[pageNumberOneBased - 1];
+        using var gfx = XGraphics.FromPdfPage(page, XGraphicsPdfPageOptions.Append);
+
+        double x = Math.Clamp(Math.Min(normLeft, normRight), 0, 0.98) * page.Width;
+        double y = Math.Clamp(Math.Min(normTop, normBottom), 0, 0.98) * page.Height;
+        double w = Math.Max(24, Math.Abs(normRight - normLeft) * page.Width);
+        double h = Math.Max(16, Math.Abs(normBottom - normTop) * page.Height);
+
+        if (!bgFillName.Equals("Transparent", StringComparison.OrdinalIgnoreCase))
+        {
+            XBrush bgBrush = bgFillName.Equals("Cream", StringComparison.OrdinalIgnoreCase)
+                ? new XSolidBrush(XColor.FromArgb(255, 254, 250, 236))
+                : XBrushes.White;
+            gfx.DrawRectangle(bgBrush, new XRect(x - 2, y - 2, w + 4, h + 4));
+        }
+
+        if (!string.IsNullOrEmpty(newText))
+        {
+            var font = new XFont("Arial", Math.Clamp(fontSize, 7, 48), XFontStyle.Regular);
+            XBrush brush = textColorName switch
+            {
+                "Blue" => XBrushes.RoyalBlue,
+                "Red" => XBrushes.Crimson,
+                "Dark Gray" => XBrushes.DimGray,
+                _ => XBrushes.Black
+            };
+            double lineH = font.Size * 1.35;
+            double curY = y;
+            foreach (var rawLine in newText.Replace("\r\n", "\n").Split('\n'))
+            {
+                foreach (var wrapped in WrapLines(gfx, rawLine, font, Math.Max(40, w)))
+                {
+                    gfx.DrawString(wrapped, font, brush, new XRect(x, curY, Math.Max(40, w), lineH + 4), XStringFormats.TopLeft);
+                    curY += lineH;
+                }
+            }
+        }
+
+        doc.Save(outputPath);
+    }
+
+    public void HighlightNormalizedRegion(
+        string inputPath, int pageNumberOneBased,
+        double normLeft, double normTop, double normRight, double normBottom, string outputPath)
+    {
+        using var doc = PdfReader.Open(inputPath, PdfDocumentOpenMode.Modify);
+        var page = doc.Pages[pageNumberOneBased - 1];
+        using var gfx = XGraphics.FromPdfPage(page, XGraphicsPdfPageOptions.Append);
+
+        double x = Math.Clamp(Math.Min(normLeft, normRight), 0, 0.98) * page.Width;
+        double y = Math.Clamp(Math.Min(normTop, normBottom), 0, 0.98) * page.Height;
+        double w = Math.Max(12, Math.Abs(normRight - normLeft) * page.Width);
+        double h = Math.Max(12, Math.Abs(normBottom - normTop) * page.Height);
+
+        gfx.DrawRectangle(new XSolidBrush(XColor.FromArgb(95, 250, 204, 21)), new XRect(x, y, w, h));
+        doc.Save(outputPath);
+    }
+
 }

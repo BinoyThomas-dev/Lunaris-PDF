@@ -363,7 +363,7 @@ public sealed class OfficeConversionService
                 y += 14;
                 for (int i = 1; i < paragraphs.Count && y < page.Height - 48; i++)
                 {
-                    foreach (var line in WrapText(gfx, "• " + paragraphs[i], bodyFont, page.Width - 120))
+                    foreach (var line in WrapText(gfx, "\u2022 " + paragraphs[i], bodyFont, page.Width - 120))
                     {
                         if (y > page.Height - 48) break;
                         gfx.DrawString(line, bodyFont, XBrushes.Black, new XRect(62, y, page.Width - 120, 22), XStringFormats.TopLeft);
@@ -756,7 +756,7 @@ public sealed class OfficeConversionService
     {
         if (string.IsNullOrEmpty(text) || gfx.MeasureString(text, font).Width <= maxWidth) return text;
         int len = text.Length;
-        while (len > 1 && gfx.MeasureString(text[..len] + "…", font).Width > maxWidth) len--;
-        return len <= 1 ? text[..Math.Min(1, text.Length)] : text[..len] + "…";
+        while (len > 1 && gfx.MeasureString(text[..len] + "\u2026", font).Width > maxWidth) len--;
+        return len <= 1 ? text[..Math.Min(1, text.Length)] : text[..len] + "\u2026";
     }
 }

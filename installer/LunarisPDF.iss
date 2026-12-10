@@ -1,6 +1,6 @@
 #define MyAppName "Lunaris PDF"
 #ifndef MyAppVersion
-  #define MyAppVersion "1.3.2"
+  #define MyAppVersion "1.5.0"
 #endif
 #define MyAppPublisher "Blue Moon Foundation"
 #define MyAppURL "https://github.com/BinoyThomas-dev/LunarisPDF"

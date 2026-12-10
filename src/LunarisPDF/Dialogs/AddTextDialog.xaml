@@ -3,17 +3,17 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Add Text / Typewriter — Lunaris PDF" Width="430" Height="320"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
-        Background="{StaticResource BgPrimaryBrush}" Foreground="{StaticResource TextPrimaryBrush}">
+        Background="{StaticResource BgPrimaryBrush}" Foreground="{DynamicResource TextPrimaryBrush}">
     <Grid Margin="20">
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
         <TextBlock Text="Add Text to Current Page" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,12"/>
         <StackPanel Grid.Row="1">
-            <TextBlock Text="Text Content" FontSize="12" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4"/>
+            <TextBlock Text="Text Content" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,4"/>
             <TextBox x:Name="TxtContent" Style="{StaticResource ModernTextBox}" Margin="0,0,0,12"/>
             <StackPanel Orientation="Horizontal">
-                <StackPanel Margin="0,0,14,0"><TextBlock Text="Size" FontSize="12" Foreground="{StaticResource TextMutedBrush}"/><TextBox x:Name="TxtSize" Text="14" Width="70" Style="{StaticResource ModernTextBox}"/></StackPanel>
-                <StackPanel Margin="0,0,14,0"><TextBlock Text="Color" FontSize="12" Foreground="{StaticResource TextMutedBrush}"/><ComboBox x:Name="ColorCombo" Width="115" Style="{StaticResource ModernComboBox}" SelectedIndex="0"><ComboBoxItem Content="Black"/><ComboBoxItem Content="Blue"/><ComboBoxItem Content="Red"/><ComboBoxItem Content="Dark Gray"/></ComboBox></StackPanel>
-                <StackPanel><TextBlock Text="Position" FontSize="12" Foreground="{StaticResource TextMutedBrush}"/><ComboBox x:Name="PosCombo" Width="115" Style="{StaticResource ModernComboBox}" SelectedIndex="0"><ComboBoxItem Content="Top"/><ComboBoxItem Content="Center"/><ComboBoxItem Content="Bottom"/></ComboBox></StackPanel>
+                <StackPanel Margin="0,0,14,0"><TextBlock Text="Size" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/><TextBox x:Name="TxtSize" Text="14" Width="70" Style="{StaticResource ModernTextBox}"/></StackPanel>
+                <StackPanel Margin="0,0,14,0"><TextBlock Text="Color" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/><ComboBox x:Name="ColorCombo" Width="115" Style="{StaticResource ModernComboBox}" SelectedIndex="0"><ComboBoxItem Content="Black"/><ComboBoxItem Content="Blue"/><ComboBoxItem Content="Red"/><ComboBoxItem Content="Dark Gray"/></ComboBox></StackPanel>
+                <StackPanel><TextBlock Text="Position" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/><ComboBox x:Name="PosCombo" Width="115" Style="{StaticResource ModernComboBox}" SelectedIndex="0"><ComboBoxItem Content="Top"/><ComboBoxItem Content="Center"/><ComboBoxItem Content="Bottom"/></ComboBox></StackPanel>
             </StackPanel>
         </StackPanel>
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">

@@ -4,6 +4,7 @@ using System.Text.Json;
 namespace LunarisPDF.Models;
 
 public enum ReadingMode { Daylight, Sepia, SmartDark, InkSaver }
+public enum AppThemeMode { Dark, Light }
 
 public sealed class DocumentSessionItem
 {
@@ -20,17 +21,20 @@ public sealed class SignatureRequestRecord
     public string RecipientEmail { get; set; } = string.Empty;
     public string Status { get; set; } = "Sent";
     public string UpdatedAt { get; set; } = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
-    public string Summary => $"[{Status}] {DocumentName} — {RecipientName} ({RecipientEmail}) • {UpdatedAt}";
+    public string Summary => $"[{Status}] {DocumentName} \u2014 {RecipientName} ({RecipientEmail}) \u2022 {UpdatedAt}";
 }
 
 public sealed class AppSettings
 {
+    public AppThemeMode Theme { get; set; } = AppThemeMode.Dark;
     public ReadingMode ReadingMode { get; set; } = ReadingMode.Daylight;
     public bool TwoPageView { get; set; } = false;
     public bool ShowThumbnails { get; set; } = true;
-    public bool ShowToolsPanel { get; set; } = true;
+    public bool ShowToolsPanel { get; set; } = false;
     public bool AutoCheckUpdates { get; set; } = true;
     public bool RestoreSessionOnStartup { get; set; } = true;
+    public bool AutoSaveEnabled { get; set; } = true;
+    public int AutoSaveIntervalMinutes { get; set; } = 2;
     public string LastSeenVersion { get; set; } = string.Empty;
     public List<string> RecentFiles { get; set; } = new();
     public List<DocumentSessionItem> LastOpenTabs { get; set; } = new();

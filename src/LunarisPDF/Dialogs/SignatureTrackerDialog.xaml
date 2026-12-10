@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="E-Signature Request Tracker — Lunaris PDF" Width="620" Height="450"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
-        Background="{StaticResource BgPrimaryBrush}" Foreground="{StaticResource TextPrimaryBrush}">
+        Background="{StaticResource BgPrimaryBrush}" Foreground="{DynamicResource TextPrimaryBrush}">
     <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -21,18 +21,18 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel Margin="0,0,8,0">
-                <TextBlock Text="Recipient Name" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}"/>
+                <TextBlock Text="Recipient Name" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
                 <TextBox x:Name="NameBox" Style="{StaticResource ModernTextBox}"/>
             </StackPanel>
             <StackPanel Grid.Column="1" Margin="0,0,8,0">
-                <TextBlock Text="Recipient Email" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}"/>
+                <TextBlock Text="Recipient Email" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
                 <TextBox x:Name="EmailBox" Style="{StaticResource ModernTextBox}"/>
             </StackPanel>
             <Button Grid.Column="2" Content="Log &amp; Draft Email" VerticalAlignment="Bottom" Style="{StaticResource PrimaryButton}" Click="AddRequest_Click"/>
         </Grid>
 
-        <Border Grid.Row="2" Background="{StaticResource BgSurfaceBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="6">
-            <ListBox x:Name="RequestsList" Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextPrimaryBrush}">
+        <Border Grid.Row="2" Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="6">
+            <ListBox x:Name="RequestsList" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextPrimaryBrush}">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding Summary}" Padding="6,6" FontSize="12.5" Foreground="#E2E8F0"/>

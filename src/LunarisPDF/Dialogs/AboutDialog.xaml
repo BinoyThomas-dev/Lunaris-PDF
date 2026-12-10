@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="About Lunaris PDF" Width="460" Height="420"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
-        Background="{StaticResource BgPrimaryBrush}" Foreground="{StaticResource TextPrimaryBrush}">
+        Background="{StaticResource BgPrimaryBrush}" Foreground="{DynamicResource TextPrimaryBrush}">
     <Grid Margin="24">
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
         <StackPanel HorizontalAlignment="Center" Margin="0,0,0,16">
@@ -11,13 +11,13 @@
             <TextBlock Text="Lunaris PDF" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center"/>
             <TextBlock x:Name="VersionText" Text="Version 1.3.0" FontSize="13" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" Margin="0,2,0,0"/>
         </StackPanel>
-        <Border Grid.Row="1" Background="{StaticResource BgSurfaceBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Padding="16">
+        <Border Grid.Row="1" Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Padding="16">
             <StackPanel>
-                <TextBlock Text="Publisher" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
+                <TextBlock Text="Publisher" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
                 <TextBlock Text="Blue Moon Foundation" FontSize="14" FontWeight="SemiBold" Margin="0,1,0,10"/>
-                <TextBlock Text="Lead Developer" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
+                <TextBlock Text="Lead Developer" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
                 <TextBlock Text="Binoy Thomas (@BinoyThomas-dev)" FontSize="14" FontWeight="SemiBold" Margin="0,1,0,10"/>
-                <TextBlock Text="Security &amp; License" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
+                <TextBlock Text="Security &amp; License" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
                 <TextBlock Text="MIT Open Source • 100% Local Processing • Zero Telemetry" FontSize="12.5" TextWrapping="Wrap" Margin="0,1,0,12"/>
                 <StackPanel Orientation="Horizontal">
                     <Button Content="GitHub Repository" Style="{StaticResource ToolbarButton}" Click="OpenRepo_Click"/>

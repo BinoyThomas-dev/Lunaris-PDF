@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Update, Restructure &amp; Optimize PDF — Lunaris PDF" Width="760" Height="600"
         WindowStartupLocation="CenterOwner" ResizeMode="CanResizeWithGrip" MinWidth="680" MinHeight="520"
-        Background="{StaticResource BgPrimaryBrush}" Foreground="{StaticResource TextPrimaryBrush}">
+        Background="{StaticResource BgPrimaryBrush}" Foreground="{DynamicResource TextPrimaryBrush}">
     <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -13,7 +13,7 @@
 
         <StackPanel Margin="0,0,0,12">
             <TextBlock Text="Update, Restructure &amp; Optimize Document" FontSize="18" FontWeight="SemiBold"/>
-            <TextBlock x:Name="DocSummaryText" FontSize="12" Foreground="{StaticResource TextMutedBrush}" Margin="0,3,0,0"/>
+            <TextBlock x:Name="DocSummaryText" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Margin="0,3,0,0"/>
         </StackPanel>
 
         <Grid Grid.Row="1">
@@ -23,13 +23,13 @@
             </Grid.ColumnDefinitions>
 
             <!-- Page Sequence List -->
-            <Border Grid.Column="0" Background="{StaticResource BgSurfaceBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Padding="8" Margin="0,0,14,0">
+            <Border Grid.Column="0" Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Padding="8" Margin="0,0,14,0">
                 <DockPanel>
                     <TextBlock Text="PAGE ORDER (SELECT A PAGE TO RESTRUCTURE)" DockPanel.Dock="Top" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" Margin="6,2,6,8"/>
-                    <ListBox x:Name="PageList" Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextPrimaryBrush}" SelectionMode="Single">
+                    <ListBox x:Name="PageList" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextPrimaryBrush}" SelectionMode="Single">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <Border Background="{StaticResource BgElevatedBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="10,7" Margin="0,2">
+                                <Border Background="{DynamicResource BgElevatedBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="10,7" Margin="0,2">
                                     <DockPanel>
                                         <TextBlock Text="{Binding Badge}" DockPanel.Dock="Right" FontSize="11" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="8,0,0,0"/>
                                         <TextBlock Text="{Binding DisplayLabel}" FontSize="12.5" FontWeight="Medium" VerticalAlignment="Center"/>
@@ -46,14 +46,14 @@
                 <StackPanel>
                     <TextBlock Text="REORDER &amp; STRUCTURE" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" Margin="0,0,0,6"/>
                     <UniformGrid Columns="2" Margin="0,0,0,8">
-                        <Button Content="▲ Move Up" Style="{StaticResource ToolbarButton}" Background="{StaticResource BgElevatedBrush}" Margin="0,0,4,4" Click="MoveUp_Click"/>
-                        <Button Content="▼ Move Down" Style="{StaticResource ToolbarButton}" Background="{StaticResource BgElevatedBrush}" Margin="4,0,0,4" Click="MoveDown_Click"/>
-                        <Button Content="⤒ Move First" Style="{StaticResource ToolbarButton}" Background="{StaticResource BgElevatedBrush}" Margin="0,0,4,4" Click="MoveFirst_Click"/>
-                        <Button Content="⤓ Move Last" Style="{StaticResource ToolbarButton}" Background="{StaticResource BgElevatedBrush}" Margin="4,0,0,4" Click="MoveLast_Click"/>
-                        <Button Content="↻ Rotate +90°" Style="{StaticResource ToolbarButton}" Background="{StaticResource BgElevatedBrush}" Margin="0,0,4,4" Click="RotateCw_Click"/>
-                        <Button Content="↺ Rotate −90°" Style="{StaticResource ToolbarButton}" Background="{StaticResource BgElevatedBrush}" Margin="4,0,0,4" Click="RotateCcw_Click"/>
-                        <Button Content="⧉ Duplicate" Style="{StaticResource ToolbarButton}" Background="{StaticResource BgElevatedBrush}" Margin="0,0,4,4" Click="Duplicate_Click"/>
-                        <Button Content="⇅ Reverse All" Style="{StaticResource ToolbarButton}" Background="{StaticResource BgElevatedBrush}" Margin="4,0,0,4" Click="ReverseAll_Click"/>
+                        <Button Content="▲ Move Up" Style="{StaticResource ToolbarButton}" Background="{DynamicResource BgElevatedBrush}" Margin="0,0,4,4" Click="MoveUp_Click"/>
+                        <Button Content="▼ Move Down" Style="{StaticResource ToolbarButton}" Background="{DynamicResource BgElevatedBrush}" Margin="4,0,0,4" Click="MoveDown_Click"/>
+                        <Button Content="⤒ Move First" Style="{StaticResource ToolbarButton}" Background="{DynamicResource BgElevatedBrush}" Margin="0,0,4,4" Click="MoveFirst_Click"/>
+                        <Button Content="⤓ Move Last" Style="{StaticResource ToolbarButton}" Background="{DynamicResource BgElevatedBrush}" Margin="4,0,0,4" Click="MoveLast_Click"/>
+                        <Button Content="↻ Rotate +90°" Style="{StaticResource ToolbarButton}" Background="{DynamicResource BgElevatedBrush}" Margin="0,0,4,4" Click="RotateCw_Click"/>
+                        <Button Content="↺ Rotate −90°" Style="{StaticResource ToolbarButton}" Background="{DynamicResource BgElevatedBrush}" Margin="4,0,0,4" Click="RotateCcw_Click"/>
+                        <Button Content="⧉ Duplicate" Style="{StaticResource ToolbarButton}" Background="{DynamicResource BgElevatedBrush}" Margin="0,0,4,4" Click="Duplicate_Click"/>
+                        <Button Content="⇅ Reverse All" Style="{StaticResource ToolbarButton}" Background="{DynamicResource BgElevatedBrush}" Margin="4,0,0,4" Click="ReverseAll_Click"/>
                     </UniformGrid>
 
                     <Button Content="＋ Insert Blank A4 Page" Style="{StaticResource ToolCardButton}" Click="InsertBlank_Click"/>
@@ -61,23 +61,23 @@
                     <Button Content="🗑 Remove Selected Page" Style="{StaticResource ToolCardButton}" Foreground="{StaticResource RoseBrush}" Click="DeleteSelected_Click"/>
 
                     <TextBlock Text="UPDATE DOCUMENT METADATA" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}" Margin="0,10,0,6"/>
-                    <TextBlock Text="Title" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,3"/>
+                    <TextBlock Text="Title" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,3"/>
                     <TextBox x:Name="MetaTitleBox" Style="{StaticResource ModernTextBox}" Margin="0,0,0,6"/>
-                    <TextBlock Text="Author" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,3"/>
+                    <TextBlock Text="Author" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,3"/>
                     <TextBox x:Name="MetaAuthorBox" Style="{StaticResource ModernTextBox}" Margin="0,0,0,6"/>
-                    <TextBlock Text="Subject" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,3"/>
+                    <TextBlock Text="Subject" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,3"/>
                     <TextBox x:Name="MetaSubjectBox" Style="{StaticResource ModernTextBox}" Margin="0,0,0,10"/>
 
-                    <CheckBox x:Name="OptimizeAfterCheck" Content="Also optimize file size (lossless compression)" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" IsChecked="True" Margin="0,0,0,6"/>
+                    <CheckBox x:Name="OptimizeAfterCheck" Content="Also optimize file size (lossless compression)" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12" IsChecked="True" Margin="0,0,0,6"/>
                 </StackPanel>
             </ScrollViewer>
         </Grid>
 
         <DockPanel Grid.Row="2" Margin="0,14,0,0">
-            <TextBlock Text="Tip: In-place updates keep an automatic Ctrl+Z undo backup for this session." VerticalAlignment="Center" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}"/>
+            <TextBlock Text="Tip: In-place updates keep an automatic Ctrl+Z undo backup for this session." VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
             <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
                 <Button Content="Cancel" Style="{StaticResource ToolbarButton}" Margin="0,0,8,0" Click="Cancel_Click"/>
-                <Button Content="Save As Copy..." Style="{StaticResource ToolbarButton}" Background="{StaticResource BgElevatedBrush}" Margin="0,0,8,0" Click="SaveAsCopy_Click"/>
+                <Button Content="Save As Copy..." Style="{StaticResource ToolbarButton}" Background="{DynamicResource BgElevatedBrush}" Margin="0,0,8,0" Click="SaveAsCopy_Click"/>
                 <Button Content="Apply In-Place" Style="{StaticResource PrimaryButton}" Click="ApplyInPlace_Click"/>
             </StackPanel>
         </DockPanel>

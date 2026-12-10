@@ -1,16 +1,20 @@
 using System.IO;
 using System.Windows;
+using LunarisPDF.Helpers;
+using LunarisPDF.Models;
 
 namespace LunarisPDF;
 
 public partial class App : System.Windows.Application
 {
+    public static bool IsDarkTheme { get; private set; } = true;
+
     public static string CurrentVersion
     {
         get
         {
             var v = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
-            return v is null ? "1.4.0" : $"{v.Major}.{v.Minor}.{v.Build}";
+            return v is null ? "1.5.0" : $"{v.Major}.{v.Minor}.{v.Build}";
         }
     }
     public const string PublisherName = "Blue Moon Foundation";
@@ -18,8 +22,26 @@ public partial class App : System.Windows.Application
     public const string RepoUrl = "https://github.com/BinoyThomas-dev/LunarisPDF";
     public const string ReleasesUrl = "https://github.com/BinoyThomas-dev/LunarisPDF/releases";
 
+    public static void ApplyTheme(AppThemeMode theme)
+    {
+        IsDarkTheme = theme == AppThemeMode.Dark;
+        if (Current?.Resources?.MergedDictionaries is { Count: > 0 } dicts)
+        {
+            var uri = new Uri(IsDarkTheme ? "Themes/DarkTheme.xaml" : "Themes/LightTheme.xaml", UriKind.Relative);
+            dicts[0] = new ResourceDictionary { Source = uri };
+        }
+        if (Current != null)
+        {
+            foreach (Window w in Current.Windows)
+                WindowsThemeHelper.ApplyWindowTheme(w, IsDarkTheme);
+        }
+    }
+
     private void Application_Startup(object sender, StartupEventArgs e)
     {
+        var settings = AppSettings.Load();
+        ApplyTheme(settings.Theme);
+
         var mainWindow = new MainWindow();
         mainWindow.Show();
 

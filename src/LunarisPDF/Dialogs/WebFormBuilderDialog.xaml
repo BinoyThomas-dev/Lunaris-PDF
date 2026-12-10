@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Web Form &amp; PDF Form Builder — Lunaris PDF" Width="480" Height="390"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
-        Background="{StaticResource BgPrimaryBrush}" Foreground="{StaticResource TextPrimaryBrush}">
+        Background="{StaticResource BgPrimaryBrush}" Foreground="{DynamicResource TextPrimaryBrush}">
     <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -14,13 +14,13 @@
 
         <TextBlock Text="Create Web Form (.html) + Printable PDF Form" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,10"/>
         <StackPanel Grid.Row="1" Margin="0,0,0,10">
-            <TextBlock Text="Form Title" FontSize="12" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4"/>
+            <TextBlock Text="Form Title" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,4"/>
             <TextBox x:Name="TitleBox" Text="Application Form" Style="{StaticResource ModernTextBox}"/>
         </StackPanel>
 
         <Grid Grid.Row="2">
             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-            <TextBlock Text="Form Fields (one field label per line)" FontSize="12" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4"/>
+            <TextBlock Text="Form Fields (one field label per line)" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,4"/>
             <TextBox x:Name="FieldsBox" Grid.Row="1" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" Style="{StaticResource ModernTextBox}"
                      Text="Full Name&#x0a;Email Address&#x0a;Phone Number&#x0a;Date&#x0a;Signature"/>
         </Grid>

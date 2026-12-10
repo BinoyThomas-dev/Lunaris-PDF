@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Compare Two PDFs — Lunaris PDF" Width="1180" Height="760"
         WindowStartupLocation="CenterOwner"
-        Background="{StaticResource BgPrimaryBrush}" Foreground="{StaticResource TextPrimaryBrush}">
+        Background="{StaticResource BgPrimaryBrush}" Foreground="{DynamicResource TextPrimaryBrush}">
     <Grid Margin="14">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -28,10 +28,10 @@
 
         <Grid Grid.Row="2">
             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-            <ScrollViewer Grid.Column="0" Background="{StaticResource BgCanvasBrush}" Margin="0,0,6,0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+            <ScrollViewer Grid.Column="0" Background="{DynamicResource BgCanvasBrush}" Margin="0,0,6,0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
                 <Image x:Name="LeftImg" Stretch="Uniform" Margin="12"/>
             </ScrollViewer>
-            <ScrollViewer Grid.Column="1" Background="{StaticResource BgCanvasBrush}" Margin="6,0,0,0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+            <ScrollViewer Grid.Column="1" Background="{DynamicResource BgCanvasBrush}" Margin="6,0,0,0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
                 <Image x:Name="RightImg" Stretch="Uniform" Margin="12"/>
             </ScrollViewer>
         </Grid>

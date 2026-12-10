@@ -16,8 +16,8 @@ public sealed class OrganizePageRow
     public OrganizePageRow(PageRestructureItem item, int positionOneBased)
     {
         Item = item;
-        DisplayLabel = $"#{positionOneBased}  •  {item.DisplayLabel}";
-        Badge = item.RotationDelta == 0 ? "" : $"Rot {item.RotationDelta}°";
+        DisplayLabel = $"#{positionOneBased}  \u2022  {item.DisplayLabel}";
+        Badge = item.RotationDelta == 0 ? "" : $"Rot {item.RotationDelta}\u00B0";
     }
 }
 
@@ -41,7 +41,7 @@ public partial class OrganizePagesDialog : Window
         _renderer = renderer;
         PageList.ItemsSource = _rows;
 
-        DocSummaryText.Text = $"{Path.GetFileName(sourcePdfPath)}  •  {pageCount} pages  •  Reorder, rotate, insert, delete, and update metadata directly.";
+        DocSummaryText.Text = $"{Path.GetFileName(sourcePdfPath)}  \u2022  {pageCount} pages  \u2022  Reorder, rotate, insert, delete, and update metadata directly.";
         MetaTitleBox.Text = metadata.Title == "(Not set)" ? "" : metadata.Title;
         MetaAuthorBox.Text = metadata.Author == "(Not set)" ? "" : metadata.Author;
         MetaSubjectBox.Text = metadata.Subject == "(Not set)" ? "" : metadata.Subject;
@@ -166,7 +166,7 @@ public partial class OrganizePagesDialog : Window
             {
                 SourceFilePath = pick.FileName,
                 SourcePageIndexZeroBased = i,
-                DisplayLabel = $"{shortName} — Page {i + 1}"
+                DisplayLabel = $"{shortName} \u2014 Page {i + 1}"
             };
             _rows.Insert(insertAt + i, new OrganizePageRow(item, insertAt + i + 1));
         }

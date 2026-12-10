@@ -1,0 +1,24 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Lunaris Smooth Dark Theme (Fluent / Material 3 Obsidian) -->
+    <SolidColorBrush x:Key="BgCanvasBrush" Color="#0A0E17"/>
+    <SolidColorBrush x:Key="BgPrimaryBrush" Color="#0F1420"/>
+    <SolidColorBrush x:Key="BgSurfaceBrush" Color="#141C2C"/>
+    <SolidColorBrush x:Key="BgRibbonBrush" Color="#182235"/>
+    <SolidColorBrush x:Key="BgElevatedBrush" Color="#1E293E"/>
+    <SolidColorBrush x:Key="BgHoverBrush" Color="#273552"/>
+    <SolidColorBrush x:Key="BgPressedBrush" Color="#314366"/>
+    <SolidColorBrush x:Key="BgPillBrush" Color="#0C111C"/>
+    <SolidColorBrush x:Key="BorderSubtleBrush" Color="#273550"/>
+    <SolidColorBrush x:Key="BorderFocusBrush" Color="#60A5FA"/>
+
+    <SolidColorBrush x:Key="AccentBrush" Color="#60A5FA"/>
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#2563EB"/>
+    <SolidColorBrush x:Key="AccentPressedBrush" Color="#1D4ED8"/>
+    <SolidColorBrush x:Key="SuccessBrush" Color="#34D399"/>
+    <SolidColorBrush x:Key="AmberBrush" Color="#FBBF24"/>
+    <SolidColorBrush x:Key="RoseBrush" Color="#FB7185"/>
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F8FAFC"/>
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#94A3B8"/>
+    <SolidColorBrush x:Key="ComboTextBrush" Color="#0F172A"/>
+</ResourceDictionary>
