@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -60,14 +60,14 @@ public partial class MainWindow : Window
     private void ConfigureStoreAwareUi()
     {
         bool isStore = StoreEnvironmentService.IsMicrosoftStoreInstall;
-        string hwHint = StoreEnvironmentService.IsLowHardwareMachine ? " • Eco Mode" : "";
+        string hwHint = StoreEnvironmentService.IsLowHardwareMachine ? " â€¢ Eco Mode" : "";
         VersionStatusText.Text = isStore
-            ? $"Blue Moon Foundation • v{App.CurrentVersion} • Microsoft Store{hwHint}"
-            : $"Blue Moon Foundation • v{App.CurrentVersion}{hwHint}";
+            ? $"Blue Moon Foundation â€¢ v{App.CurrentVersion} â€¢ Microsoft Store{hwHint}"
+            : $"Blue Moon Foundation â€¢ v{App.CurrentVersion}{hwHint}";
 
         HomeSubtitleText.Text = isStore
-            ? "Blue Moon Foundation • Microsoft Store Edition (Automatic Background Updates)"
-            : "Blue Moon Foundation • 100% Offline PDF Reader, Converter & Studio";
+            ? "Blue Moon Foundation â€¢ Microsoft Store Edition (Automatic Background Updates)"
+            : "Blue Moon Foundation â€¢ 100% Offline PDF Reader, Converter & Studio";
 
         if (isStore)
         {
@@ -97,7 +97,7 @@ public partial class MainWindow : Window
         _recentFiles.Clear();
         foreach (var f in _settings.RecentFiles.Where(File.Exists)) _recentFiles.Add(f);
         if (_recentFiles.Count == 0)
-            _recentFiles.Add("(No recent PDF files yet — drag & drop a PDF or Office document anywhere, or click Open PDF)");
+            _recentFiles.Add("(No recent PDF files yet â€” drag & drop a PDF or Office document anywhere, or click Open PDF)");
     }
 
     private void UpdateSpreadButtonLabel() => SpreadBtn.Content = _settings.TwoPageView ? "1-Page" : "2-Page";
@@ -106,10 +106,10 @@ public partial class MainWindow : Window
     {
         ReadingModeCycleBtn.Content = _settings.ReadingMode switch
         {
-            ReadingMode.Sepia => "📜 Sepia",
-            ReadingMode.SmartDark => "☾ Smart Dark",
-            ReadingMode.InkSaver => "🖨 Ink Saver",
-            _ => "☀ Daylight"
+            ReadingMode.Sepia => "ðŸ“œ Sepia",
+            ReadingMode.SmartDark => "â˜¾ Smart Dark",
+            ReadingMode.InkSaver => "ðŸ–¨ Ink Saver",
+            _ => "â˜€ Daylight"
         };
     }
 
@@ -202,7 +202,7 @@ public partial class MainWindow : Window
             RefreshRecentFilesUi();
             RebuildTabStrip();
             ActivateTab(tab);
-            SetStatus($"Opened {tab.Title} • {count} pages • {tab.FileSizeBytes / 1024.0:F1} KB");
+            SetStatus($"Opened {tab.Title} â€¢ {count} pages â€¢ {tab.FileSizeBytes / 1024.0:F1} KB");
         }
         catch (Exception ex) { System.Windows.MessageBox.Show($"Could not open PDF:\n{ex.Message}", "Lunaris PDF", MessageBoxButton.OK, MessageBoxImage.Error); }
     }
@@ -242,7 +242,7 @@ public partial class MainWindow : Window
 
             var closeBtn = new System.Windows.Controls.Button
             {
-                Content = "×",
+                Content = "Ã—",
                 Style = (Style)FindResource("TabCloseButton"),
                 ToolTip = $"Close {tab.Title}"
             };
@@ -280,13 +280,13 @@ public partial class MainWindow : Window
         }
     }
 
-    private void ShowHomeView() { HomeOverlay.Visibility = Visibility.Visible; Title = "Lunaris PDF — Home"; RebuildTabStrip(); }
+    private void ShowHomeView() { HomeOverlay.Visibility = Visibility.Visible; Title = "Lunaris PDF â€” Home"; RebuildTabStrip(); }
 
     private void ActivateTab(DocumentTabState tab)
     {
         _activeTab = tab;
         HomeOverlay.Visibility = Visibility.Collapsed;
-        Title = $"{tab.Title} — Lunaris PDF";
+        Title = $"{tab.Title} â€” Lunaris PDF";
         RebuildTabStrip();
         RenderActivePage();
         _ = LoadThumbnailsAsync(tab);
@@ -422,7 +422,7 @@ public partial class MainWindow : Window
 
         try
         {
-            SetStatus($"Converting {Path.GetFileName(inputPath)} → PDF...");
+            SetStatus($"Converting {Path.GetFileName(inputPath)} â†’ PDF...");
             var res = await Task.Run(() => _converter.ConvertOfficeToPdf(inputPath, save.FileName));
             OpenPdfFile(res.OutputPath);
             SetStatus($"Converted to PDF ({res.PagesProcessed} pages) via {res.EngineUsed}.");
@@ -430,7 +430,7 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             SetStatus("Conversion failed.");
-            System.Windows.MessageBox.Show($"Could not convert file:\n{ex.Message}", "Office → PDF Conversion", MessageBoxButton.OK, MessageBoxImage.Warning);
+            System.Windows.MessageBox.Show($"Could not convert file:\n{ex.Message}", "Office â†’ PDF Conversion", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 
@@ -457,7 +457,7 @@ public partial class MainWindow : Window
 
         try
         {
-            SetStatus($"Exporting {Path.GetFileName(srcPdf)} → {label}...");
+            SetStatus($"Exporting {Path.GetFileName(srcPdf)} â†’ {label}...");
             var res = await Task.Run(() => mode switch
             {
                 "xlsx" => _converter.ConvertPdfToExcel(srcPdf, save.FileName),
@@ -465,7 +465,7 @@ public partial class MainWindow : Window
                 "docx_exact" => _converter.ConvertPdfToWord(srcPdf, save.FileName, preserveVisualLayoutAsImages: true),
                 _ => _converter.ConvertPdfToWord(srcPdf, save.FileName, preserveVisualLayoutAsImages: false)
             });
-            SetStatus($"Exported {res.PagesProcessed} page(s) → {Path.GetFileName(res.OutputPath)}");
+            SetStatus($"Exported {res.PagesProcessed} page(s) â†’ {Path.GetFileName(res.OutputPath)}");
             System.Windows.MessageBox.Show($"Export complete!\n\nFile: {res.OutputPath}\nEngine: {res.EngineUsed}\nPages: {res.PagesProcessed}", "Export Complete", MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception ex)
@@ -519,7 +519,7 @@ public partial class MainWindow : Window
                 _tools.RestructurePdf(dlg.ResultPlan, tempOut, dlg.NewTitle, dlg.NewAuthor, dlg.NewSubject);
                 if (dlg.OptimizeOutput)
                 {
-                    _optimizer.Optimize(tempOut, tempOpt, OptimizationPreset.Lossless);
+                    _optimizer.Optimize(tempOut, tempOpt, OptimizationPreset.LosslessStructural);
                     SecurityService.AtomicReplaceFile(tempOpt, tempOut);
                 }
             });
@@ -651,7 +651,7 @@ public partial class MainWindow : Window
         _tools.CreateWebFormAndPdf(dlg.FormTitle, dlg.FieldLabels, htmlPath, pdfPath);
         OpenPdfFile(pdfPath);
         SetStatus($"Generated {Path.GetFileName(htmlPath)} and {Path.GetFileName(pdfPath)}");
-        System.Windows.MessageBox.Show($"Created both files:\n• {htmlPath}\n• {pdfPath}", "Web Form & PDF Ready", MessageBoxButton.OK, MessageBoxImage.Information);
+        System.Windows.MessageBox.Show($"Created both files:\nâ€¢ {htmlPath}\nâ€¢ {pdfPath}", "Web Form & PDF Ready", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     private async void OcrScan_Click(object sender, RoutedEventArgs e)
@@ -669,8 +669,8 @@ public partial class MainWindow : Window
             SetStatus("Running offline Windows OCR on scanned PDF...");
             var (_, pages) = await _ocr.RunOfflineOcrToEditablePdfAsync(_activeTab.FilePath, outPdf, outTxt);
             OpenPdfFile(outPdf);
-            SetStatus($"OCR completed ({pages} page(s)) → saved editable PDF & .txt");
-            System.Windows.MessageBox.Show($"Offline OCR complete for {pages} page(s)!\n• {outPdf}\n• {outTxt}", "OCR Complete", MessageBoxButton.OK, MessageBoxImage.Information);
+            SetStatus($"OCR completed ({pages} page(s)) â†’ saved editable PDF & .txt");
+            System.Windows.MessageBox.Show($"Offline OCR complete for {pages} page(s)!\nâ€¢ {outPdf}\nâ€¢ {outTxt}", "OCR Complete", MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception ex)
         {
@@ -818,7 +818,7 @@ public partial class MainWindow : Window
         SetStatus("Optimizing PDF...");
         var res = await Task.Run(() => _optimizer.Optimize(_activeTab.FilePath, save.FileName, dlg.SelectedPreset));
         OpenPdfFile(res.OutputPath);
-        string msg = $"Optimized: {res.OriginalBytes / 1024.0:F1} KB → {res.OptimizedBytes / 1024.0:F1} KB ({res.SavingsPercent:F1}% smaller)";
+        string msg = $"Optimized: {res.OriginalBytes / 1024.0:F1} KB â†’ {res.OptimizedBytes / 1024.0:F1} KB ({res.SavingsPercent:F1}% smaller)";
         SetStatus(msg);
         System.Windows.MessageBox.Show(msg, "PDF Optimized", MessageBoxButton.OK, MessageBoxImage.Information);
     }
@@ -997,3 +997,4 @@ public partial class MainWindow : Window
         _settings.Save();
     }
 }
+
