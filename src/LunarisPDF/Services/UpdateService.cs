@@ -18,6 +18,11 @@ public sealed class UpdateService
 
     public async Task<UpdateInfo?> CheckForUpdatesAsync()
     {
+        // Microsoft Store installs receive automatic silent background updates from Windows Store.
+        // Never prompt Store users to download standalone GitHub installers.
+        if (StoreEnvironmentService.IsMicrosoftStoreInstall)
+            return null;
+
         try
         {
             using var response = await Http.GetAsync(LatestReleaseApi);

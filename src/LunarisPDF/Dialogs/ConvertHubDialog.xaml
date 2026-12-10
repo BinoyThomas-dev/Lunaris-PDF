@@ -1,0 +1,98 @@
+<Window x:Class="LunarisPDF.Dialogs.ConvertHubDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Convert To &amp; From PDF — Lunaris PDF" Width="620" Height="530"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Background="{StaticResource BgPrimaryBrush}" Foreground="{StaticResource TextPrimaryBrush}">
+    <Grid Margin="22">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Margin="0,0,0,14">
+            <TextBlock Text="Convert To &amp; From PDF" FontSize="19" FontWeight="SemiBold"/>
+            <TextBlock Text="100% offline conversion keeping layouts and formatting intact — zero cloud uploads." FontSize="12" Foreground="{StaticResource TextMutedBrush}" Margin="0,3,0,0"/>
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <TextBlock Text="CONVERT TO PDF" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" Margin="2,0,0,8"/>
+                <UniformGrid Columns="2" Margin="0,0,0,16">
+                    <Button Style="{StaticResource ToolCardButton}" Margin="0,0,8,8" Click="WordToPdf_Click">
+                        <StackPanel>
+                            <TextBlock Text="Word (.docx / .doc) → PDF" FontWeight="SemiBold" FontSize="13"/>
+                            <TextBlock Text="Preserves headings, tables &amp; layout" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource ToolCardButton}" Margin="0,0,0,8" Click="ExcelToPdf_Click">
+                        <StackPanel>
+                            <TextBlock Text="Excel (.xlsx / .xls) → PDF" FontWeight="SemiBold" FontSize="13"/>
+                            <TextBlock Text="Sheets, gridlines &amp; tabular formatting" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource ToolCardButton}" Margin="0,0,8,0" Click="PowerPointToPdf_Click">
+                        <StackPanel>
+                            <TextBlock Text="PowerPoint (.pptx / .ppt) → PDF" FontWeight="SemiBold" FontSize="13"/>
+                            <TextBlock Text="Widescreen slides to crisp PDF" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource ToolCardButton}" Margin="0,0,0,0" Click="ImagesToPdf_Click">
+                        <StackPanel>
+                            <TextBlock Text="Images (PNG / JPG / BMP) → PDF" FontWeight="SemiBold" FontSize="13"/>
+                            <TextBlock Text="Combine photos or scans into PDF" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
+                        </StackPanel>
+                    </Button>
+                </UniformGrid>
+
+                <TextBlock Text="EXPORT CURRENT PDF TO OFFICE &amp; IMAGES" FontSize="11" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}" Margin="2,2,0,8"/>
+                <UniformGrid Columns="2" Margin="0,0,0,12">
+                    <Button Style="{StaticResource ToolCardButton}" Margin="0,0,8,8" Click="PdfToWordEditable_Click">
+                        <StackPanel>
+                            <TextBlock Text="PDF → Word (.docx Editable)" FontWeight="SemiBold" FontSize="13"/>
+                            <TextBlock Text="Reconstructs headings &amp; paragraphs" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource ToolCardButton}" Margin="0,0,0,8" Click="PdfToWordExact_Click">
+                        <StackPanel>
+                            <TextBlock Text="PDF → Word (.docx Exact Visual)" FontWeight="SemiBold" FontSize="13"/>
+                            <TextBlock Text="Pixel-identical layout for complex PDFs" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource ToolCardButton}" Margin="0,0,8,8" Click="PdfToExcel_Click">
+                        <StackPanel>
+                            <TextBlock Text="PDF → Excel (.xlsx)" FontWeight="SemiBold" FontSize="13"/>
+                            <TextBlock Text="Coordinate-clustered rows &amp; columns" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource ToolCardButton}" Margin="0,0,0,8" Click="PdfToPowerPoint_Click">
+                        <StackPanel>
+                            <TextBlock Text="PDF → PowerPoint (.pptx)" FontWeight="SemiBold" FontSize="13"/>
+                            <TextBlock Text="16:9 presentation slides, layout intact" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource ToolCardButton}" Margin="0,0,8,0" Click="PdfToPng_Click">
+                        <StackPanel>
+                            <TextBlock Text="PDF → High-Res PNG Images" FontWeight="SemiBold" FontSize="13"/>
+                            <TextBlock Text="Lossless 200 DPI PNG per page" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource ToolCardButton}" Margin="0,0,0,0" Click="PdfToJpg_Click">
+                        <StackPanel>
+                            <TextBlock Text="PDF → Compact JPG Images" FontWeight="SemiBold" FontSize="13"/>
+                            <TextBlock Text="Share-ready JPEG per page" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
+                        </StackPanel>
+                    </Button>
+                </UniformGrid>
+
+                <CheckBox x:Name="FitImagesToA4Check" Content="Fit images onto standard A4 pages (when converting Images → PDF)" Foreground="{StaticResource TextMutedBrush}" FontSize="12" Margin="2,4,0,0" IsChecked="True"/>
+            </StackPanel>
+        </ScrollViewer>
+
+        <DockPanel Grid.Row="2" Margin="0,14,0,0">
+            <TextBlock x:Name="ActiveDocHint" VerticalAlignment="Center" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}"/>
+            <Button Content="Close" Style="{StaticResource ToolbarButton}" DockPanel.Dock="Right" Click="Close_Click"/>
+        </DockPanel>
+    </Grid>
+</Window>

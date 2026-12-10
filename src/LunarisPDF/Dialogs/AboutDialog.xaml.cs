@@ -10,7 +10,7 @@ public partial class AboutDialog : Window
     public AboutDialog()
     {
         InitializeComponent();
-        VersionText.Text = $"Version {App.CurrentVersion} • Windows x64";
+        VersionText.Text = $"Version {App.CurrentVersion} • Windows x64 • {StoreEnvironmentService.EditionLabel}";
         SourceInitialized += (_, _) => WindowsThemeHelper.ApplyWindows11DarkChrome(this);
     }
     private void OpenRepo_Click(object sender, RoutedEventArgs e) => SecurityService.OpenTrustedUrl(App.RepoUrl);

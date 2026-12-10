@@ -7,11 +7,21 @@ using System.Text;
 using Docnet.Core;
 using Docnet.Core.Models;
 using LunarisPDF.Models;
+using PdfSharpCore;
 using PdfSharpCore.Drawing;
 using PdfSharpCore.Pdf;
 using PdfSharpCore.Pdf.IO;
 
 namespace LunarisPDF.Services;
+
+public sealed class PageRestructureItem
+{
+    public string SourceFilePath { get; set; } = string.Empty;
+    public int SourcePageIndexZeroBased { get; set; }
+    public int RotationDelta { get; set; }
+    public bool IsBlankPage { get; set; }
+    public string DisplayLabel { get; set; } = string.Empty;
+}
 
 public sealed class PdfToolsService
 {
@@ -28,44 +38,152 @@ public sealed class PdfToolsService
             string.IsNullOrWhiteSpace(doc.Info.Subject) ? "(Not set)" : doc.Info.Subject);
     }
 
-    public void CreatePdfFromText(string title, string bodyText, string outputPath)
+    public void CreatePdfFromText(string title, string bodyText, string outputPath,
+        string author = "", string pageSizeName = "A4", string fontFamily = "Arial")
     {
         using var doc = new PdfDocument();
         doc.Info.Title = title;
+        if (!string.IsNullOrWhiteSpace(author)) doc.Info.Author = author;
         doc.Info.Creator = "Lunaris PDF (Blue Moon Foundation)";
+
+        PageSize size = pageSizeName.Equals("Letter", StringComparison.OrdinalIgnoreCase) ? PageSize.Letter : PageSize.A4;
         var page = doc.AddPage();
+        page.Size = size;
         var gfx = XGraphics.FromPdfPage(page);
 
-        var titleFont = new XFont("Arial", 18, XFontStyle.Bold);
-        var bodyFont = new XFont("Arial", 11, XFontStyle.Regular);
-        double y = 48;
+        string safeFont = string.IsNullOrWhiteSpace(fontFamily) ? "Arial" : fontFamily;
+        var titleFont = new XFont(safeFont, 20, XFontStyle.Bold);
+        var h1Font = new XFont(safeFont, 15, XFontStyle.Bold);
+        var h2Font = new XFont(safeFont, 12.5, XFontStyle.Bold);
+        var subFont = new XFont(safeFont, 10, XFontStyle.Italic);
+        var bodyFont = new XFont(safeFont, 11, XFontStyle.Regular);
+
+        double margin = 52;
+        double maxW = page.Width - margin * 2;
+        double y = margin;
+
+        void NewPage()
+        {
+            gfx.Dispose();
+            page = doc.AddPage();
+            page.Size = size;
+            gfx = XGraphics.FromPdfPage(page);
+            y = margin;
+        }
 
         if (!string.IsNullOrWhiteSpace(title))
         {
-            gfx.DrawString(title, titleFont, XBrushes.Black, new XRect(48, y, page.Width - 96, 28), XStringFormats.TopLeft);
-            y += 38;
+            foreach (var line in WrapLines(gfx, title, titleFont, maxW))
+            {
+                gfx.DrawString(line, titleFont, XBrushes.MidnightBlue, new XRect(margin, y, maxW, 28), XStringFormats.TopLeft);
+                y += 26;
+            }
+            if (!string.IsNullOrWhiteSpace(author))
+            {
+                gfx.DrawString($"{author}  •  {DateTime.Now:MMMM d, yyyy}", subFont, XBrushes.DimGray, new XRect(margin, y, maxW, 18), XStringFormats.TopLeft);
+                y += 20;
+            }
+            gfx.DrawLine(new XPen(XColor.FromArgb(255, 203, 213, 225), 1), margin, y + 2, page.Width - margin, y + 2);
+            y += 18;
         }
 
         foreach (var rawLine in bodyText.Replace("\r\n", "\n").Split('\n'))
         {
-            if (y > page.Height - 52)
+            string trimmed = rawLine.Trim();
+            if (trimmed == "---") { NewPage(); continue; }
+            if (string.IsNullOrEmpty(trimmed)) { y += 10; continue; }
+
+            XFont activeFont = bodyFont;
+            XBrush activeBrush = XBrushes.Black;
+            double indent = 0;
+            string renderText = rawLine;
+
+            if (trimmed.StartsWith("## "))
             {
-                gfx.Dispose();
-                page = doc.AddPage();
-                gfx = XGraphics.FromPdfPage(page);
-                y = 48;
+                activeFont = h2Font; activeBrush = XBrushes.MidnightBlue; renderText = trimmed[3..]; y += 4;
             }
-            gfx.DrawString(rawLine, bodyFont, XBrushes.Black, new XRect(48, y, page.Width - 96, 18), XStringFormats.TopLeft);
-            y += 18;
+            else if (trimmed.StartsWith("# "))
+            {
+                activeFont = h1Font; activeBrush = XBrushes.MidnightBlue; renderText = trimmed[2..]; y += 8;
+            }
+            else if (trimmed.StartsWith("- ") || trimmed.StartsWith("* "))
+            {
+                indent = 16; renderText = "•  " + trimmed[2..];
+            }
+
+            double lineH = activeFont.Size * 1.5;
+            foreach (var wrapped in WrapLines(gfx, renderText, activeFont, maxW - indent))
+            {
+                if (y + lineH > page.Height - margin) NewPage();
+                gfx.DrawString(wrapped, activeFont, activeBrush, new XRect(margin + indent, y, maxW - indent, lineH), XStringFormats.TopLeft);
+                y += lineH;
+            }
         }
+
         gfx.Dispose();
+        doc.Options.FlateEncodeMode = PdfFlateEncodeMode.BestCompression;
         doc.Save(outputPath);
     }
 
     /// <summary>
-    /// True permanent redaction: burns solid black redaction bands into a rasterized copy of the target page,
-    /// permanently destroying underlying selectable text and vector objects.
+    /// Restructures a PDF in a single atomic pass: reorder pages, rotate individual pages,
+    /// duplicate, delete, insert blank pages, splice in pages from external PDFs, and update metadata.
     /// </summary>
+    public void RestructurePdf(
+        IEnumerable<PageRestructureItem> plan,
+        string outputPath,
+        string? newTitle = null,
+        string? newAuthor = null,
+        string? newSubject = null)
+    {
+        var items = plan.ToList();
+        if (items.Count == 0) throw new InvalidOperationException("A PDF must contain at least one page.");
+
+        var openSources = new Dictionary<string, PdfDocument>(StringComparer.OrdinalIgnoreCase);
+        try
+        {
+            using var output = new PdfDocument();
+            output.Options.FlateEncodeMode = PdfFlateEncodeMode.BestCompression;
+
+            foreach (var item in items)
+            {
+                if (item.IsBlankPage)
+                {
+                    var blank = output.AddPage();
+                    blank.Size = PageSize.A4;
+                    continue;
+                }
+
+                string fullSrc = Path.GetFullPath(item.SourceFilePath);
+                if (!openSources.TryGetValue(fullSrc, out var srcDoc))
+                {
+                    srcDoc = PdfReader.Open(fullSrc, PdfDocumentOpenMode.Import);
+                    openSources[fullSrc] = srcDoc;
+                }
+
+                if (item.SourcePageIndexZeroBased < 0 || item.SourcePageIndexZeroBased >= srcDoc.PageCount)
+                    continue;
+
+                var added = output.AddPage(srcDoc.Pages[item.SourcePageIndexZeroBased]);
+                if (item.RotationDelta != 0)
+                    added.Rotate = (added.Rotate + item.RotationDelta + 360) % 360;
+            }
+
+            if (output.PageCount == 0)
+                throw new InvalidOperationException("No valid pages remained to save.");
+
+            if (!string.IsNullOrWhiteSpace(newTitle)) output.Info.Title = newTitle.Trim();
+            if (!string.IsNullOrWhiteSpace(newAuthor)) output.Info.Author = newAuthor.Trim();
+            if (!string.IsNullOrWhiteSpace(newSubject)) output.Info.Subject = newSubject.Trim();
+            output.Info.Creator = "Lunaris PDF (Blue Moon Foundation)";
+            output.Save(outputPath);
+        }
+        finally
+        {
+            foreach (var d in openSources.Values) d.Dispose();
+        }
+    }
+
     public void RedactPagePermanently(string inputPath, int pageNumberOneBased, double topPercent, double heightPercent, string outputPath)
     {
         using var input = PdfReader.Open(inputPath, PdfDocumentOpenMode.Import);
@@ -118,7 +236,6 @@ public sealed class PdfToolsService
     {
         var labels = fieldLabels.Where(l => !string.IsNullOrWhiteSpace(l)).Select(l => l.Trim()).ToList();
 
-        // 1. Standalone HTML Web Form
         var sb = new StringBuilder();
         sb.AppendLine("<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';\">");
         sb.AppendLine($"<title>{WebUtility.HtmlEncode(formTitle)}</title>");
@@ -129,7 +246,6 @@ public sealed class PdfToolsService
         sb.AppendLine("<button type='submit'>Print / Save as PDF</button></form></div></body></html>");
         File.WriteAllText(htmlOutputPath, sb.ToString(), Encoding.UTF8);
 
-        // 2. Matching Printable PDF Form
         using var doc = new PdfDocument();
         doc.Info.Title = formTitle;
         doc.Info.Creator = "Lunaris PDF Form Builder";
@@ -286,17 +402,34 @@ public sealed class PdfToolsService
         doc.Save(outputPath);
     }
 
-    public void ImagesToPdf(IEnumerable<string> imagePaths, string outputPath)
+    public void ImagesToPdf(IEnumerable<string> imagePaths, string outputPath, bool fitToA4 = false)
     {
         using var doc = new PdfDocument();
         foreach (var imgPath in imagePaths)
         {
             var page = doc.AddPage();
             using var img = XImage.FromFile(imgPath);
-            page.Width = XUnit.FromPoint(img.PointWidth);
-            page.Height = XUnit.FromPoint(img.PointHeight);
-            using var gfx = XGraphics.FromPdfPage(page);
-            gfx.DrawImage(img, 0, 0, page.Width, page.Height);
+            if (fitToA4)
+            {
+                page.Size = PageSize.A4;
+                double margin = 24;
+                double maxW = page.Width - margin * 2;
+                double maxH = page.Height - margin * 2;
+                double ratio = Math.Min(maxW / img.PointWidth, maxH / img.PointHeight);
+                double drawW = img.PointWidth * ratio;
+                double drawH = img.PointHeight * ratio;
+                double x = (page.Width - drawW) / 2;
+                double y = (page.Height - drawH) / 2;
+                using var gfx = XGraphics.FromPdfPage(page);
+                gfx.DrawImage(img, x, y, drawW, drawH);
+            }
+            else
+            {
+                page.Width = XUnit.FromPoint(img.PointWidth);
+                page.Height = XUnit.FromPoint(img.PointHeight);
+                using var gfx = XGraphics.FromPdfPage(page);
+                gfx.DrawImage(img, 0, 0, page.Width, page.Height);
+            }
         }
         doc.Options.FlateEncodeMode = PdfFlateEncodeMode.BestCompression;
         doc.Save(outputPath);
@@ -321,5 +454,29 @@ public sealed class PdfToolsService
             else if (int.TryParse(part, out int single) && single >= 1 && single <= maxPage) result.Add(single);
         }
         return result;
+    }
+
+    private static List<string> WrapLines(XGraphics gfx, string text, XFont font, double maxWidth)
+    {
+        var lines = new List<string>();
+        var words = text.Split(' ');
+        var sb = new StringBuilder();
+        foreach (var word in words)
+        {
+            string candidate = sb.Length == 0 ? word : $"{sb} {word}";
+            if (gfx.MeasureString(candidate, font).Width > maxWidth && sb.Length > 0)
+            {
+                lines.Add(sb.ToString());
+                sb.Clear();
+                sb.Append(word);
+            }
+            else
+            {
+                if (sb.Length > 0) sb.Append(' ');
+                sb.Append(word);
+            }
+        }
+        if (sb.Length > 0) lines.Add(sb.ToString());
+        return lines;
     }
 }

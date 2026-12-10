@@ -8,7 +8,7 @@
   <Identity
     Name="BinoyThomas.LunarisPDF"
     Publisher="CN=A3F1C60C-132D-4FCB-B3C2-803266D30161"
-    Version="1.3.2.0"
+    Version="1.4.0.0"
     ProcessorArchitecture="x64" />
 
   <Properties>

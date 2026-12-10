@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Controls;
 using LunarisPDF.Helpers;
 
 namespace LunarisPDF.Dialogs;
@@ -6,7 +7,10 @@ namespace LunarisPDF.Dialogs;
 public partial class CreatePdfDialog : Window
 {
     public string DocTitle => TitleBox.Text.Trim();
+    public string DocAuthor => AuthorBox.Text.Trim();
     public string DocBody => BodyBox.Text;
+    public string SelectedPageSize => (PageSizeBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "A4";
+    public string SelectedFont => (FontBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Arial";
 
     public CreatePdfDialog()
     {

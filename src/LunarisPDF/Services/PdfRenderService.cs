@@ -11,8 +11,41 @@ using LunarisPDF.Models;
 
 namespace LunarisPDF.Services;
 
+/// <summary>
+/// Static bitmap PDF renderer with bounded LRU caching and adaptive hardware scaling
+/// so Lunaris PDF stays fast and memory-light even on 4 GB RAM / dual-core PCs.
+/// </summary>
 public sealed class PdfRenderService
 {
+    private readonly object _cacheLock = new();
+    private readonly Dictionary<string, LinkedListNode<(string Key, BitmapSource Bitmap)>> _pageCache = new();
+    private readonly LinkedList<(string Key, BitmapSource Bitmap)> _lruOrder = new();
+    private readonly int _maxCachedPages = StoreEnvironmentService.IsLowHardwareMachine ? 4 : 8;
+
+    public void InvalidateFileCache(string filePath)
+    {
+        if (string.IsNullOrWhiteSpace(filePath)) return;
+        string prefix = Path.GetFullPath(filePath) + "|";
+        lock (_cacheLock)
+        {
+            var keysToRemove = _pageCache.Keys.Where(k => k.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)).ToList();
+            foreach (var key in keysToRemove)
+            {
+                if (_pageCache.Remove(key, out var node))
+                    _lruOrder.Remove(node);
+            }
+        }
+    }
+
+    public void ClearCache()
+    {
+        lock (_cacheLock)
+        {
+            _pageCache.Clear();
+            _lruOrder.Clear();
+        }
+    }
+
     public int GetPageCount(string filePath)
     {
         using var reader = DocLib.Instance.GetDocReader(filePath, new PageDimensions(1080, 1920));
@@ -21,10 +54,26 @@ public sealed class PdfRenderService
 
     public BitmapSource RenderPage(string filePath, int pageIndexZeroBased, double zoom, ReadingMode mode)
     {
-        int baseWidth = Math.Clamp((int)(1100 * zoom), 400, 3600);
-        int baseHeight = Math.Clamp((int)(1550 * zoom), 500, 4800);
+        string fullPath = Path.GetFullPath(filePath);
+        int zoomBucket = (int)Math.Round(zoom * 100);
+        string cacheKey = $"{fullPath}|{pageIndexZeroBased}|{zoomBucket}|{(int)mode}";
 
-        using var docReader = DocLib.Instance.GetDocReader(filePath, new PageDimensions(baseWidth, baseHeight));
+        lock (_cacheLock)
+        {
+            if (_pageCache.TryGetValue(cacheKey, out var existing))
+            {
+                _lruOrder.Remove(existing);
+                _lruOrder.AddFirst(existing);
+                return existing.Value.Bitmap;
+            }
+        }
+
+        int maxW = StoreEnvironmentService.IsLowHardwareMachine ? 2200 : 3400;
+        int maxH = StoreEnvironmentService.IsLowHardwareMachine ? 3000 : 4600;
+        int baseWidth = Math.Clamp((int)(1100 * zoom), 400, maxW);
+        int baseHeight = Math.Clamp((int)(1550 * zoom), 500, maxH);
+
+        using var docReader = DocLib.Instance.GetDocReader(fullPath, new PageDimensions(baseWidth, baseHeight));
         using var pageReader = docReader.GetPageReader(pageIndexZeroBased);
 
         byte[] rawBytes = pageReader.GetImage();
@@ -36,12 +85,31 @@ public sealed class PdfRenderService
         var bitmap = new WriteableBitmap(width, height, 96, 96, PixelFormats.Bgra32, null);
         bitmap.WritePixels(new Int32Rect(0, 0, width, height), rawBytes, width * 4, 0);
         bitmap.Freeze();
+
+        lock (_cacheLock)
+        {
+            if (!_pageCache.ContainsKey(cacheKey))
+            {
+                var node = new LinkedListNode<(string, BitmapSource)>((cacheKey, bitmap));
+                _lruOrder.AddFirst(node);
+                _pageCache[cacheKey] = node;
+                while (_lruOrder.Count > _maxCachedPages && _lruOrder.Last is { } last)
+                {
+                    _pageCache.Remove(last.Value.Key);
+                    _lruOrder.RemoveLast();
+                }
+            }
+        }
+
         return bitmap;
     }
 
     public BitmapSource RenderThumbnail(string filePath, int pageIndexZeroBased)
     {
-        using var docReader = DocLib.Instance.GetDocReader(filePath, new PageDimensions(180, 250));
+        int thumbW = StoreEnvironmentService.IsLowHardwareMachine ? 140 : 180;
+        int thumbH = StoreEnvironmentService.IsLowHardwareMachine ? 196 : 250;
+
+        using var docReader = DocLib.Instance.GetDocReader(filePath, new PageDimensions(thumbW, thumbH));
         using var pageReader = docReader.GetPageReader(pageIndexZeroBased);
 
         byte[] rawBytes = pageReader.GetImage();
@@ -54,11 +122,21 @@ public sealed class PdfRenderService
         return bitmap;
     }
 
-    public int ExportAllPagesToPng(string filePath, string outputFolder)
+    public int ExportAllPagesToPng(string filePath, string outputFolder) =>
+        ExportAllPagesToImages(filePath, outputFolder, "png", 200);
+
+    public int ExportAllPagesToImages(string filePath, string outputFolder, string format, int dpi = 200)
     {
         Directory.CreateDirectory(outputFolder);
         string stem = Path.GetFileNameWithoutExtension(filePath);
-        using var docReader = DocLib.Instance.GetDocReader(filePath, new PageDimensions(1654, 2339));
+        double scale = Math.Clamp(dpi, 96, 300) / 72.0;
+        int targetW = (int)(595 * scale);
+        int targetH = (int)(842 * scale);
+
+        bool isJpg = format.Equals("jpg", StringComparison.OrdinalIgnoreCase) ||
+                     format.Equals("jpeg", StringComparison.OrdinalIgnoreCase);
+
+        using var docReader = DocLib.Instance.GetDocReader(filePath, new PageDimensions(targetW, targetH));
         int count = docReader.GetPageCount();
 
         for (int i = 0; i < count; i++)
@@ -73,7 +151,20 @@ public sealed class PdfRenderService
             Marshal.Copy(raw, 0, data.Scan0, raw.Length);
             bmp.UnlockBits(data);
 
-            bmp.Save(Path.Combine(outputFolder, $"{stem}_page_{i + 1:D3}.png"), ImageFormat.Png);
+            if (isJpg)
+            {
+                using var rgb = new Bitmap(w, h, System.Drawing.Imaging.PixelFormat.Format24bppRgb);
+                using (var g = Graphics.FromImage(rgb))
+                {
+                    g.Clear(System.Drawing.Color.White);
+                    g.DrawImage(bmp, 0, 0, w, h);
+                }
+                rgb.Save(Path.Combine(outputFolder, $"{stem}_page_{i + 1:D3}.jpg"), ImageFormat.Jpeg);
+            }
+            else
+            {
+                bmp.Save(Path.Combine(outputFolder, $"{stem}_page_{i + 1:D3}.png"), ImageFormat.Png);
+            }
         }
         return count;
     }
