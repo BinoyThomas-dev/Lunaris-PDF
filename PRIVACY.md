@@ -34,4 +34,4 @@ Lunaris PDF does not knowingly collect personal information from anyone, includi
 If we update this Privacy Policy, the revised version will be posted in our public GitHub repository with an updated effective date.
 
 ## 8. Contact
-For privacy questions or security reports, please open an issue or security advisory at https://github.com/BinoyThomas-dev/LunarisPDF or contact us at [your-contact-email@example.com].
+For privacy questions or security reports, please open an issue or security advisory at https://github.com/BinoyThomas-dev/LunarisPDF or contact us at [newsfox07@gmail.com].
