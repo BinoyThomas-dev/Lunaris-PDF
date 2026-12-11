@@ -41,6 +41,8 @@
       <Extensions>
         <uap:Extension Category="windows.fileTypeAssociation">
           <uap:FileTypeAssociation Name="lunarispdf">
+            <uap:DisplayName>PDF Document</uap:DisplayName>
+            <uap:Logo>Assets\PdfDocLogo.png</uap:Logo>
             <uap:SupportedFileTypes>
               <uap:FileType>.pdf</uap:FileType>
             </uap:SupportedFileTypes>

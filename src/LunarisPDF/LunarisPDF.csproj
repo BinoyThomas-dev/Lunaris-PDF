@@ -39,4 +39,10 @@
     <Resource Include="Assets\bmc-qr.png" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Include="Assets\lunaris-pdf-doc.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
 </Project>
