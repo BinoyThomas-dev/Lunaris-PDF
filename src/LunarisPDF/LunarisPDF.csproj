@@ -36,7 +36,7 @@
   <ItemGroup>
     <Resource Include="Assets\lunaris.ico" />
     <Resource Include="Assets\lunaris-logo.png" />
-    <Resource Include="Assets\wise-qr.png" />
+    <Resource Include="Assets\bmc-qr.png" />
   </ItemGroup>
 
 </Project>

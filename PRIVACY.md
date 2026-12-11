@@ -18,7 +18,7 @@ Preferences (such as Light/Dark theme, AutoSave interval, recent file paths, and
 - **Portable / Installer Edition:** If enabled in Preferences, Lunaris PDF checks GitHub Releases (`api.github.com`) for newer versions without sending any personal or device-identifying data.
 
 ## 5. Optional Voluntary Donations ("Buy Me a Coffee")
-Lunaris PDF is free and open-source with no paid tiers or feature paywalls. If you choose to click the optional **Buy Me a Coffee** button or scan the QR code, your web browser opens Wise (`https://wise.com/pay/business/binoythomas`) externally. Lunaris PDF does not process, view, or store any financial or personal details; any voluntary contribution is governed strictly by Wise's privacy policy.
+Lunaris PDF is free and open-source with no paid tiers or feature paywalls. If you choose to click the optional **Buy Me a Coffee** button or scan the QR code, your web browser opens Buy Me a Coffee (`https://buymeacoffee.com/binoythomas`) externally. Lunaris PDF does not process, view, or store any financial or personal details; any voluntary contribution is governed strictly by Buy Me a Coffee's privacy policy.
 
 ## 6. Contact
 For privacy questions or security reports, open an issue at:  

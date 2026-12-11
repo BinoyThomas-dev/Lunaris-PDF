@@ -41,7 +41,7 @@
                     </StackPanel>
                 </Border>
 
-                <!-- Support / Buy Me a Coffee Card with Animated Icon & Wise QR -->
+                <!-- Support / Buy Me a Coffee Card with Animated Icon & Buy Me a Coffee QR -->
                 <Border Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Padding="14">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -49,7 +49,7 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
                         <Border Grid.Column="0" Background="#FFFFFF" CornerRadius="8" Padding="6" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" VerticalAlignment="Center" Margin="0,0,14,0">
-                            <Image Source="pack://application:,,,/Assets/wise-qr.png" Width="116" Height="116" Stretch="Uniform"/>
+                            <Image Source="pack://application:,,,/Assets/bmc-qr.png" Width="116" Height="116" Stretch="Uniform"/>
                         </Border>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                             <TextBlock Text="Support Independent Development" FontSize="13.5" FontWeight="SemiBold" Margin="0,0,0,4"/>
@@ -75,10 +75,10 @@
                                             <Path Data="M16.5,12 C20,12 21,13.5 21,15.5 C21,17.5 19.5,18.5 16.5,18.5" Stroke="#FFFFFF" StrokeThickness="2" Fill="Transparent"/>
                                         </Canvas>
                                     </Viewbox>
-                                    <TextBlock Text="Buy Me a Coffee (Wise)" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                                    <TextBlock Text="Buy Me a Coffee" VerticalAlignment="Center" FontWeight="SemiBold"/>
                                 </StackPanel>
                             </Button>
-                            <TextBlock Text="wise.com/pay/business/binoythomas" FontSize="11" Foreground="{DynamicResource AccentBrush}" Margin="0,6,0,0"/>
+                            <TextBlock Text="buymeacoffee.com/binoythomas" FontSize="11" Foreground="{DynamicResource AccentBrush}" Margin="0,6,0,0"/>
                         </StackPanel>
                     </Grid>
                 </Border>

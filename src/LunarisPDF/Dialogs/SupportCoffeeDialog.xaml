@@ -50,7 +50,7 @@
             <TextBlock Text="100% Free &#x2022; 100% Offline &#x2022; Zero Ads or Subscriptions" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" Margin="0,2,0,0"/>
         </StackPanel>
 
-        <!-- Scrollable Body Card: Humble Message + Wise QR Code -->
+        <!-- Scrollable Body Card: Humble Message + Buy Me a Coffee QR Code -->
         <Border Grid.Row="1" Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="16">
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel>
@@ -65,13 +65,13 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
                         <Border Grid.Column="0" Background="#FFFFFF" CornerRadius="10" Padding="8" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                            <Image Source="pack://application:,,,/Assets/wise-qr.png" Width="130" Height="130" Stretch="Uniform"/>
+                            <Image Source="pack://application:,,,/Assets/bmc-qr.png" Width="130" Height="130" Stretch="Uniform"/>
                         </Border>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                            <TextBlock Text="Scan QR or donate via Wise" FontSize="13.5" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                            <TextBlock Text="wise.com/pay/business/binoythomas" FontSize="11.5" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" Margin="0,0,0,10"/>
-                            <Button Content="Buy Me a Coffee (Wise)" Style="{StaticResource PrimaryButton}" Padding="14,8" HorizontalAlignment="Left" Click="Donate_Click"/>
-                            <TextBlock Text="Opens Wise securely in your browser. Lunaris PDF never collects payment data." FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                            <TextBlock Text="Scan QR or support via Buy Me a Coffee" FontSize="13.5" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                            <TextBlock Text="buymeacoffee.com/binoythomas" FontSize="11.5" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                            <Button Content="Buy Me a Coffee" Style="{StaticResource PrimaryButton}" Padding="14,8" HorizontalAlignment="Left" Click="Donate_Click"/>
+                            <TextBlock Text="Card, Apple Pay &amp; Google Pay &#x2014; no signup needed. Opens in your browser." FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,8,0,0"/>
                         </StackPanel>
                     </Grid>
                 </StackPanel>

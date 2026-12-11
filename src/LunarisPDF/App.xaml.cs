@@ -20,7 +20,7 @@ public partial class App : System.Windows.Application
     }
     public const string PublisherName = "Blue Moon Foundation";
     public const string DeveloperName = "Binoy Thomas";
-    public const string SupportUrl = "https://wise.com/pay/business/binoythomas";
+    public const string SupportUrl = "https://buymeacoffee.com/binoythomas";
     public const string RepoUrl = "https://github.com/BinoyThomas-dev/LunarisPDF";
     public const string ReleasesUrl = "https://github.com/BinoyThomas-dev/LunarisPDF/releases";
 

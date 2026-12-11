@@ -84,7 +84,7 @@
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button x:Name="BuyCoffeeTopBtn" Style="{StaticResource ToolbarButton}" MinHeight="26" Padding="9,2" Margin="0,0,6,0"
                             Background="#24F59E0B" BorderBrush="#66F59E0B" BorderThickness="1"
-                            Click="BuyCoffee_Click" ToolTip="Support independent development (Optional donation via Wise)">
+                            Click="BuyCoffee_Click" ToolTip="Support independent development (Optional Buy Me a Coffee)">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <Viewbox Width="16" Height="16" Margin="0,0,5,0">
                                 <Canvas Width="24" Height="24">
@@ -117,7 +117,7 @@
                             <MenuItem x:Name="CheckUpdatesMenuItem" Header="Check for Updates Now..." Click="CheckUpdatesMenu_Click"/>
                             <MenuItem Header="What's New (Changelog)" Click="WhatsNew_Click"/>
                             <Separator Style="{StaticResource SmoothMenuSeparator}"/>
-                            <MenuItem Header="Buy Me a Coffee (Support via Wise)..." Click="BuyCoffee_Click"/>
+                            <MenuItem Header="Buy Me a Coffee (Support Development)..." Click="BuyCoffee_Click"/>
                             <MenuItem Header="About Lunaris PDF" Click="About_Click"/>
                         </MenuItem>
                     </Menu>
