@@ -18,7 +18,7 @@
         </Grid.RowDefinitions>
 
         <!-- 1. Word-Inspired Quick Access + Centered Search + Theme Bar -->
-        <Border Grid.Row="0" Background="{DynamicResource BgPrimaryBrush}" Padding="12,0">
+        <Border x:Name="TopQuickBar" Grid.Row="0" Background="{DynamicResource BgPrimaryBrush}" Padding="12,0">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -60,7 +60,7 @@
         </Border>
 
         <!-- 2. Smooth Ribbon Category Tabs + Refined Rounded File/Help Dropdown Menus -->
-        <Border Grid.Row="1" Background="{DynamicResource BgPrimaryBrush}" Padding="10,0">
+        <Border x:Name="RibbonTabsBar" Grid.Row="1" Background="{DynamicResource BgPrimaryBrush}" Padding="10,0">
             <DockPanel>
                 <Menu DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,4,0">
                     <MenuItem Header="File">
@@ -73,6 +73,7 @@
                         <MenuItem Header="Print... (Ctrl+P)" Click="Print_Click"/>
                         <Separator Style="{StaticResource SmoothMenuSeparator}"/>
                         <MenuItem Header="Document Properties... (Ctrl+D)" Click="Properties_Click"/>
+                        <MenuItem Header="Set as Default PDF App..." Click="SetDefaultPdfApp_Click"/>
                         <MenuItem Header="Preferences... (Ctrl+K)" Click="Preferences_Click"/>
                         <Separator Style="{StaticResource SmoothMenuSeparator}"/>
                         <MenuItem Header="Close Tab (Ctrl+W)" Click="CloseActiveTab_Click"/>
@@ -80,17 +81,47 @@
                     </MenuItem>
                 </Menu>
 
-                <Menu DockPanel.Dock="Right" VerticalAlignment="Center">
-                    <MenuItem Header="Help">
-                        <MenuItem Header="Preferences... (Ctrl+K)" Click="Preferences_Click"/>
-                        <Separator Style="{StaticResource SmoothMenuSeparator}"/>
-                        <MenuItem x:Name="AutoUpdateMenuItem" Header="Auto-Check for Updates" IsCheckable="True" Click="ToggleAutoUpdate_Click"/>
-                        <MenuItem x:Name="CheckUpdatesMenuItem" Header="Check for Updates Now..." Click="CheckUpdatesMenu_Click"/>
-                        <MenuItem Header="What's New (Changelog)" Click="WhatsNew_Click"/>
-                        <Separator Style="{StaticResource SmoothMenuSeparator}"/>
-                        <MenuItem Header="About Lunaris PDF" Click="About_Click"/>
-                    </MenuItem>
-                </Menu>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="BuyCoffeeTopBtn" Style="{StaticResource ToolbarButton}" MinHeight="26" Padding="9,2" Margin="0,0,6,0"
+                            Background="#24F59E0B" BorderBrush="#66F59E0B" BorderThickness="1"
+                            Click="BuyCoffee_Click" ToolTip="Support independent development (Optional donation via Wise)">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Viewbox Width="16" Height="16" Margin="0,0,5,0">
+                                <Canvas Width="24" Height="24">
+                                    <Path x:Name="TopCoffeeSteam" Data="M8,7 C7,5 9,4 8,2 M13,7 C12,5 14,4 13,2" Stroke="#F59E0B" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round">
+                                        <Path.RenderTransform><TranslateTransform x:Name="TopCoffeeSteamT" Y="0"/></Path.RenderTransform>
+                                        <Path.Triggers>
+                                            <EventTrigger RoutedEvent="Loaded">
+                                                <BeginStoryboard>
+                                                    <Storyboard RepeatBehavior="Forever">
+                                                        <DoubleAnimation Storyboard.TargetName="TopCoffeeSteamT" Storyboard.TargetProperty="Y" From="1.5" To="-2" Duration="0:0:1.5"/>
+                                                        <DoubleAnimation Storyboard.TargetName="TopCoffeeSteam" Storyboard.TargetProperty="Opacity" From="0.25" To="1.0" AutoReverse="True" Duration="0:0:0.75"/>
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </EventTrigger>
+                                        </Path.Triggers>
+                                    </Path>
+                                    <Path Data="M4,10 L17,10 L16,19 C15.5,21 13.5,22 10.5,22 C7.5,22 5.5,21 5,19 Z" Fill="#F59E0B"/>
+                                    <Path Data="M16.5,12 C20,12 21,13.5 21,15.5 C21,17.5 19.5,18.5 16.5,18.5" Stroke="#F59E0B" StrokeThickness="2.2" Fill="Transparent"/>
+                                </Canvas>
+                            </Viewbox>
+                            <TextBlock Text="Buy Me a Coffee" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource AmberBrush}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Menu VerticalAlignment="Center">
+                        <MenuItem Header="Help">
+                            <MenuItem Header="Preferences... (Ctrl+K)" Click="Preferences_Click"/>
+                            <MenuItem Header="Set as Default PDF App..." Click="SetDefaultPdfApp_Click"/>
+                            <Separator Style="{StaticResource SmoothMenuSeparator}"/>
+                            <MenuItem x:Name="AutoUpdateMenuItem" Header="Auto-Check for Updates" IsCheckable="True" Click="ToggleAutoUpdate_Click"/>
+                            <MenuItem x:Name="CheckUpdatesMenuItem" Header="Check for Updates Now..." Click="CheckUpdatesMenu_Click"/>
+                            <MenuItem Header="What's New (Changelog)" Click="WhatsNew_Click"/>
+                            <Separator Style="{StaticResource SmoothMenuSeparator}"/>
+                            <MenuItem Header="Buy Me a Coffee (Support via Wise)..." Click="BuyCoffee_Click"/>
+                            <MenuItem Header="About Lunaris PDF" Click="About_Click"/>
+                        </MenuItem>
+                    </Menu>
+                </StackPanel>
 
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Button x:Name="TabHomeBtn" Content="Home" Style="{StaticResource RibbonTabButton}" Tag="Active" Click="RibbonTab_Click"/>
@@ -104,7 +135,7 @@
         </Border>
 
         <!-- 3. Floating Smooth-Edged Fluent Ribbon Card (Microsoft Word-Inspired) -->
-        <Border Grid.Row="2" Background="{DynamicResource BgRibbonBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+        <Border x:Name="RibbonCardBar" Grid.Row="2" Background="{DynamicResource BgRibbonBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
                 BorderThickness="1" CornerRadius="12" Margin="10,2,10,8" Padding="10,6">
             <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
                 <Grid>
@@ -303,6 +334,28 @@
                     </StackPanel>
                 </ScrollViewer>
 
+                <!-- Floating Distraction-Free Reader Controls (visible in Clean Reader Mode) -->
+                <Border x:Name="FloatingReaderBar" Visibility="Collapsed"
+                        HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,22"
+                        Background="{DynamicResource BgRibbonBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+                        BorderThickness="1" CornerRadius="22" Padding="12,6">
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="20" ShadowDepth="4" Direction="270" Opacity="0.32" Color="#000000"/>
+                    </Border.Effect>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="&#x25C0;" Style="{StaticResource ToolbarButton}" MinHeight="28" Padding="9,2" Click="PrevPage_Click" ToolTip="Previous Page"/>
+                        <TextBlock x:Name="ReaderPageStatus" Text="Page 1 / 1" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" Margin="8,0"/>
+                        <Button Content="&#x25B6;" Style="{StaticResource ToolbarButton}" MinHeight="28" Padding="9,2" Click="NextPage_Click" ToolTip="Next Page"/>
+                        <Border Width="1" Height="18" Background="{DynamicResource BorderSubtleBrush}" Margin="8,0"/>
+                        <Button Content="Fit Width" Style="{StaticResource ToolbarButton}" MinHeight="28" Padding="9,2" FontSize="11.5" Click="FitWidth_Click"/>
+                        <Button Content="Tint" Style="{StaticResource ToolbarButton}" MinHeight="28" Padding="9,2" FontSize="11.5" Click="CycleReadingMode_Click" ToolTip="Cycle Daylight / Sepia / Smart Dark reading tint"/>
+                        <Button Content="-" Style="{StaticResource ToolbarButton}" MinHeight="28" Padding="8,2" FontSize="13" Click="ZoomOut_Click"/>
+                        <Button Content="+" Style="{StaticResource ToolbarButton}" MinHeight="28" Padding="8,2" FontSize="13" Click="ZoomIn_Click"/>
+                        <Border Width="1" Height="18" Background="{DynamicResource BorderSubtleBrush}" Margin="8,0"/>
+                        <Button Content="Exit Reader (Esc)" Style="{StaticResource PrimaryButton}" Padding="11,4" FontSize="11.5" Click="ToggleReaderMode_Click"/>
+                    </StackPanel>
+                </Border>
+
                 <Grid x:Name="HomeOverlay" Background="{DynamicResource BgCanvasBrush}">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="36,28">
                         <StackPanel MaxWidth="820" HorizontalAlignment="Center">
@@ -390,13 +443,14 @@
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <Button Content="Focus" Style="{StaticResource ToolbarButton}" MinHeight="22" Padding="7,1" FontSize="11" Click="FullScreen_Click" ToolTip="Focus / Full Screen Mode (F11)"/>
+                    <Button x:Name="ReaderModeBtn" Content="Reader View" Style="{StaticResource ToolbarButton}" MinHeight="22" Padding="8,1" FontSize="11" FontWeight="SemiBold" Click="ToggleReaderMode_Click" ToolTip="Clean Distraction-Free Reader Mode (Ctrl+Shift+R)"/>
+                    <Button Content="Focus" Style="{StaticResource ToolbarButton}" MinHeight="22" Padding="7,1" FontSize="11" Click="FullScreen_Click" ToolTip="Full Screen Mode (F11)"/>
                     <Button x:Name="SpreadBtn" Content="2-Page" Style="{StaticResource ToolbarButton}" MinHeight="22" Padding="7,1" FontSize="11" Click="ToggleTwoPage_Click"/>
                     <Button Content="-" Style="{StaticResource ToolbarButton}" MinHeight="22" Padding="6,1" FontSize="12" Click="ZoomOut_Click"/>
                     <Slider x:Name="ZoomSlider" Width="96" Minimum="50" Maximum="250" Value="100" VerticalAlignment="Center" Margin="2,0" ValueChanged="ZoomSlider_ValueChanged"/>
                     <Button Content="+" Style="{StaticResource ToolbarButton}" MinHeight="22" Padding="6,1" FontSize="12" Click="ZoomIn_Click"/>
                     <TextBlock x:Name="ZoomIndicator" Text="100%" Width="38" TextAlignment="Center" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" Margin="2,0,12,0"/>
-                    <TextBlock x:Name="VersionStatusText" Text="Blue Moon Foundation - v1.5.0" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="VersionStatusText" Text="Blue Moon Foundation - v1.6.0" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
                 </StackPanel>
             </DockPanel>
         </Border>

@@ -9,7 +9,7 @@
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,14">
             <Image Source="pack://application:,,,/Assets/lunaris-logo.png" Width="44" Height="44" Margin="0,0,12,0"/>
             <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="What's New in Lunaris PDF v1.5.0" FontSize="18" FontWeight="SemiBold"/>
+                <TextBlock Text="What's New in Lunaris PDF v1.6.0" FontSize="18" FontWeight="SemiBold"/>
                 <TextBlock Text="Blue Moon Foundation • Developed by Binoy Thomas" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/>
             </StackPanel>
         </StackPanel>

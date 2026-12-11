@@ -10,9 +10,9 @@
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>LunarisPDF</AssemblyName>
     <RootNamespace>LunarisPDF</RootNamespace>
-    <Version>1.5.0</Version>
-    <AssemblyVersion>1.5.0.0</AssemblyVersion>
-    <FileVersion>1.5.0.0</FileVersion>
+    <Version>1.6.0</Version>
+    <AssemblyVersion>1.6.0.0</AssemblyVersion>
+    <FileVersion>1.6.0.0</FileVersion>
     <Product>Lunaris PDF</Product>
     <Company>Blue Moon Foundation</Company>
     <Authors>Binoy Thomas</Authors>
@@ -36,6 +36,7 @@
   <ItemGroup>
     <Resource Include="Assets\lunaris.ico" />
     <Resource Include="Assets\lunaris-logo.png" />
+    <Resource Include="Assets\wise-qr.png" />
   </ItemGroup>
 
 </Project>

@@ -1,37 +1,25 @@
 # Privacy Policy — Lunaris PDF
 
-**Effective Date:** December 8, 2026  
 **Publisher:** Blue Moon Foundation  
-**Maintainer:** Binoy Thomas  
-**Repository:** https://github.com/BinoyThomas-dev/LunarisPDF
+**Lead Developer:** Binoy Thomas (`@BinoyThomas-dev`)  
+**Last Updated:** December 2026
 
-## 1. Overview
-Lunaris PDF is an open-source, offline-first PDF reader and document toolkit for Windows. We are committed to protecting your privacy: **Lunaris PDF does not collect, store, transmit, sell, or share any personal data, usage analytics, or document contents.**
+## 1. 100% Offline, Local Processing
+Lunaris PDF processes all PDF, Word, Excel, PowerPoint, and image files **100% locally on your Windows device**. Your documents, text edits, signatures, annotations, and AutoSave snapshots are never uploaded to any cloud server.
 
-## 2. 100% Local Document Processing
-All PDF viewing, editing, merging, splitting, compression, comparison, signature stamping, password encryption, permanent redaction, OCR, and printing operations run entirely on your local Windows device. Your documents and their contents never leave your computer and are never uploaded to any cloud server.
+## 2. Zero Telemetry & Zero Tracking
+Lunaris PDF does not collect, store, or transmit analytics, crash telemetry, usage statistics, advertising identifiers, or personal information.
 
-## 3. Data Stored Locally on Your Device
-To provide core application features, Lunaris PDF saves the following information strictly on your local computer (inside the portable app folder or `%APPDATA%\LunarisPDF` / `%LOCALAPPDATA%\LunarisPDF`):
-- Application preferences (reading mode, panel layout, update check preference)
-- Recent file paths and open tab session state (can be cleared anytime under **Edit → Preferences**)
-- Local e-signature tracker entries and user-drawn signature images you choose to save
-- Temporary working files during page rotation or deletion, which are automatically deleted after completion
+## 3. Local Settings & AutoSave Storage
+Preferences (such as Light/Dark theme, AutoSave interval, recent file paths, and local reminder timestamps) are stored solely on your device in `settings.json` and `%LocalAppData%\LunarisPDF\`. You can clear recent files or delete these local folders at any time.
 
-We have no access to any of this locally stored data.
+## 4. Optional Update Checks
+- **Microsoft Store Edition:** Updates are handled automatically by the Microsoft Store; the app does not contact GitHub for update checks.
+- **Portable / Installer Edition:** If enabled in Preferences, Lunaris PDF checks GitHub Releases (`api.github.com`) for newer versions without sending any personal or device-identifying data.
 
-## 4. Optional Network Activity (Update Checks)
-Lunaris PDF includes an optional update checker (which can be disabled anytime under **Help → Auto-Check for Updates** or **Edit → Preferences**). When enabled, the app sends a standard HTTPS request to the public GitHub Releases API (`https://api.github.com/repos/BinoyThomas-dev/LunarisPDF/releases/latest`) solely to compare the latest release version number. No user accounts, device identifiers, telemetry, or document information are transmitted. Standard network request metadata (such as your IP address) is processed by GitHub in accordance with GitHub's Privacy Statement.
+## 5. Optional Voluntary Donations ("Buy Me a Coffee")
+Lunaris PDF is free and open-source with no paid tiers or feature paywalls. If you choose to click the optional **Buy Me a Coffee** button or scan the QR code, your web browser opens Wise (`https://wise.com/pay/business/binoythomas`) externally. Lunaris PDF does not process, view, or store any financial or personal details; any voluntary contribution is governed strictly by Wise's privacy policy.
 
-## 5. Third-Party Services & Links
-- **Microsoft Store:** If you install Lunaris PDF through the Microsoft Store, Microsoft may collect aggregate download and crash diagnostics according to the Microsoft Privacy Statement.
-- **External Links & Email Drafts:** Clicking links to our GitHub repository or generating a `mailto:` draft in the local Signature Tracker opens your system's default web browser or email client.
-
-## 6. Children's Privacy
-Lunaris PDF does not knowingly collect personal information from anyone, including children under 13.
-
-## 7. Changes to This Policy
-If we update this Privacy Policy, the revised version will be posted in our public GitHub repository with an updated effective date.
-
-## 8. Contact
-For privacy questions or security reports, please open an issue or security advisory at https://github.com/BinoyThomas-dev/LunarisPDF or contact us at [newsfox07@gmail.com].
+## 6. Contact
+For privacy questions or security reports, open an issue at:  
+https://github.com/BinoyThomas-dev/LunarisPDF/issues

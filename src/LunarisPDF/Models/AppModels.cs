@@ -36,6 +36,10 @@ public sealed class AppSettings
     public bool AutoSaveEnabled { get; set; } = true;
     public int AutoSaveIntervalMinutes { get; set; } = 2;
     public string LastSeenVersion { get; set; } = string.Empty;
+    public string FirstLaunchUtc { get; set; } = string.Empty;
+    public bool SupportPromptDismissed { get; set; } = false;
+    public string SupportPromptSnoozedUntilUtc { get; set; } = string.Empty;
+    public bool DefaultPdfPromptShown { get; set; } = false;
     public List<string> RecentFiles { get; set; } = new();
     public List<DocumentSessionItem> LastOpenTabs { get; set; } = new();
     public List<SignatureRequestRecord> SignatureRequests { get; set; } = new();

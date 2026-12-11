@@ -1,6 +1,6 @@
 #define MyAppName "Lunaris PDF"
 #ifndef MyAppVersion
-  #define MyAppVersion "1.5.0"
+  #define MyAppVersion "1.6.0"
 #endif
 #define MyAppPublisher "Blue Moon Foundation"
 #define MyAppURL "https://github.com/BinoyThomas-dev/LunarisPDF"
@@ -42,6 +42,11 @@ Root: HKA; Subkey: "Software\Classes\.pdf\OpenWithProgids"; ValueType: string; V
 Root: HKA; Subkey: "Software\Classes\LunarisPDF.Document"; ValueType: string; ValueName: ""; ValueData: "PDF Document (Lunaris PDF)"; Flags: uninsdeletekey; Tasks: associatepdf
 Root: HKA; Subkey: "Software\Classes\LunarisPDF.Document\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"",0"; Flags: uninsdeletekey; Tasks: associatepdf
 Root: HKA; Subkey: "Software\Classes\LunarisPDF.Document\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Tasks: associatepdf
+Root: HKA; Subkey: "Software\LunarisPDF\Capabilities"; ValueType: string; ValueName: "ApplicationName"; ValueData: "Lunaris PDF"; Flags: uninsdeletekey; Tasks: associatepdf
+Root: HKA; Subkey: "Software\LunarisPDF\Capabilities"; ValueType: string; ValueName: "ApplicationDescription"; ValueData: "Free, 100% Offline PDF Reader, Converter & Studio"; Flags: uninsdeletekey; Tasks: associatepdf
+Root: HKA; Subkey: "Software\LunarisPDF\Capabilities\FileAssociations"; ValueType: string; ValueName: ".pdf"; ValueData: "LunarisPDF.Document"; Flags: uninsdeletekey; Tasks: associatepdf
+Root: HKA; Subkey: "Software\RegisteredApplications"; ValueType: string; ValueName: "LunarisPDF"; ValueData: "Software\LunarisPDF\Capabilities"; Flags: uninsdeletevalue; Tasks: associatepdf
 
 [Run]
+Filename: "ms-settings:defaultapps"; Description: "Allow Lunaris PDF to be your default PDF application? (Opens Windows Default Apps)"; Flags: shellexec nowait postinstall skipifsilent
 Filename: "{app}\{#MyAppExeName}"; Description: "Launch {#MyAppName}"; Flags: nowait postinstall skipifsilent

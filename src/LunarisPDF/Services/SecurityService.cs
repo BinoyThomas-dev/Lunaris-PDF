@@ -15,7 +15,9 @@ public static class SecurityService
     {
         "https://github.com/BinoyThomas-dev/",
         "https://api.github.com/repos/BinoyThomas-dev/LunarisPDF",
-        StoreEnvironmentService.StoreProductUri
+        StoreEnvironmentService.StoreProductUri,
+        "https://wise.com/pay/business/binoythomas",
+        "ms-settings:defaultapps"
     };
 
     public static PdfValidationResult ValidatePdfFile(string filePath)

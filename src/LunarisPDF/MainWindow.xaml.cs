@@ -40,6 +40,7 @@ public partial class MainWindow : Window
     private bool _suppressThumbSelection;
     private bool _suppressZoomSlider;
     private bool _isFullScreen;
+    private bool _isReaderMode;
 
     // Interactive Select & Edit Text Mode state
     private bool _isSelectEditMode;
@@ -305,6 +306,22 @@ public partial class MainWindow : Window
 
     public void RunPostStartupChecks()
     {
+        if (string.IsNullOrWhiteSpace(_settings.FirstLaunchUtc))
+        {
+            _settings.FirstLaunchUtc = DateTime.UtcNow.ToString("O");
+            _settings.Save();
+        }
+
+        // One-time polite prompt to make Lunaris PDF the default PDF reader (Windows 10/11 & Store compliant)
+        if (!_settings.DefaultPdfPromptShown)
+        {
+            _settings.DefaultPdfPromptShown = true;
+            _settings.Save();
+            Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(PromptDefaultPdfReaderOnce));
+        }
+
+        // Polite, optional 10th-day "Buy Me a Coffee" prompt (never blocks features, permanently dismissible)
+        ScheduleSupportCoffeeCheck();
         SecurityService.CleanupStaleTempFiles();
         AutoSaveService.CleanupOldSnapshots();
 
@@ -1159,6 +1176,8 @@ public partial class MainWindow : Window
 
     private void Window_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
     {
+        if (e.Key == Key.Escape && _isReaderMode) { ToggleReaderMode_Click(sender, e); return; }
+        if (e.Key == Key.R && Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift)) { ToggleReaderMode_Click(sender, e); return; }
         if (e.Key == Key.F11) { FullScreen_Click(sender, e); return; }
         if (Keyboard.Modifiers == ModifierKeys.Control)
         {
@@ -1189,4 +1208,104 @@ public partial class MainWindow : Window
         _settings.LastOpenTabs = _tabs.Select(t => new DocumentSessionItem { FilePath = t.FilePath, CurrentPage = t.CurrentPage, Zoom = t.Zoom }).ToList();
         _settings.Save();
     }
+
+    // =========================================================================
+    // Voluntary 10-Day Support ("Buy Me a Coffee"), Default PDF App & Clean Reader Mode
+    // =========================================================================
+
+    private void BuyCoffee_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new SupportCoffeeDialog { Owner = this };
+        dlg.ShowDialog();
+        ApplySupportDialogChoice(dlg);
+    }
+
+    private void ScheduleSupportCoffeeCheck()
+    {
+        if (_settings.SupportPromptDismissed) return;
+        if (!DateTime.TryParse(_settings.FirstLaunchUtc, null, System.Globalization.DateTimeStyles.RoundtripKind, out DateTime firstUtc))
+            return;
+        if ((DateTime.UtcNow - firstUtc).TotalDays < 10.0) return;
+
+        if (!string.IsNullOrWhiteSpace(_settings.SupportPromptSnoozedUntilUtc) &&
+            DateTime.TryParse(_settings.SupportPromptSnoozedUntilUtc, null, System.Globalization.DateTimeStyles.RoundtripKind, out DateTime snoozeUntil) &&
+            DateTime.UtcNow < snoozeUntil)
+            return;
+
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3.5) };
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            if (!IsLoaded || _settings.SupportPromptDismissed) return;
+            var dlg = new SupportCoffeeDialog { Owner = this };
+            dlg.ShowDialog();
+            ApplySupportDialogChoice(dlg);
+        };
+        timer.Start();
+    }
+
+    private void ApplySupportDialogChoice(SupportCoffeeDialog dlg)
+    {
+        if (dlg.DontShowAgain)
+        {
+            _settings.SupportPromptDismissed = true;
+            _settings.Save();
+        }
+        else if (dlg.RemindLater)
+        {
+            _settings.SupportPromptSnoozedUntilUtc = DateTime.UtcNow.AddDays(14).ToString("O");
+            _settings.Save();
+        }
+    }
+
+    private void PromptDefaultPdfReaderOnce()
+    {
+        var res = System.Windows.MessageBox.Show(
+            "Allow Lunaris PDF to be your default PDF application?\n\nWindows will open Default Apps so you can set Lunaris PDF for .pdf files in one click.",
+            "Set Default PDF Application",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+        if (res == MessageBoxResult.Yes)
+            SecurityService.OpenTrustedUrl("ms-settings:defaultapps");
+    }
+
+    private void SetDefaultPdfApp_Click(object sender, RoutedEventArgs e)
+    {
+        SecurityService.OpenTrustedUrl("ms-settings:defaultapps");
+        SetStatus("Opened Windows Default Apps \u2014 select Lunaris PDF for .pdf files.");
+    }
+
+    private void ToggleReaderMode_Click(object sender, RoutedEventArgs e)
+    {
+        if (_activeTab == null && !_isReaderMode)
+        {
+            SetStatus("Open a PDF first to enter Clean Reader View.");
+            return;
+        }
+
+        _isReaderMode = !_isReaderMode;
+        var chromeVis = _isReaderMode ? Visibility.Collapsed : Visibility.Visible;
+        TopQuickBar.Visibility = chromeVis;
+        RibbonTabsBar.Visibility = chromeVis;
+        RibbonCardBar.Visibility = chromeVis;
+        DocumentTabStripBar.Visibility = chromeVis;
+
+        if (_isReaderMode)
+        {
+            SidebarColumn.Width = new GridLength(0);
+            ToolsColumn.Width = new GridLength(0);
+            FloatingReaderBar.Visibility = Visibility.Visible;
+            ReaderModeBtn.Content = "Exit Reader";
+            SetStatus("Clean Reader View active \u2014 press Esc or Ctrl+Shift+R to return.");
+        }
+        else
+        {
+            SidebarColumn.Width = _settings.ShowThumbnails ? new GridLength(216) : new GridLength(0);
+            ToolsColumn.Width = _settings.ShowToolsPanel ? new GridLength(258) : new GridLength(0);
+            FloatingReaderBar.Visibility = Visibility.Collapsed;
+            ReaderModeBtn.Content = "Reader View";
+            SetStatus("Exited Clean Reader View.");
+        }
+    }
+
 }
