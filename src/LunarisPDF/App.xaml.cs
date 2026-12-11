@@ -8,6 +8,7 @@ namespace LunarisPDF;
 public partial class App : System.Windows.Application
 {
     public static bool IsDarkTheme { get; private set; } = true;
+    public static AppThemeMode CurrentTheme => IsDarkTheme ? AppThemeMode.Dark : AppThemeMode.Light;
 
     public static string CurrentVersion
     {

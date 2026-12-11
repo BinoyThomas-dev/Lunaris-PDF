@@ -263,7 +263,7 @@
         </Border>
 
         <!-- 5. Document Tab Strip -->
-        <Border Grid.Row="4" Background="{DynamicResource BgPrimaryBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="10,0">
+        <Border x:Name="DocumentTabStripBar" Grid.Row="4" Background="{DynamicResource BgPrimaryBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="10,0">
             <DockPanel>
                 <Button x:Name="HomeTabBtn" Content="Home" Style="{StaticResource ToolbarButton}" DockPanel.Dock="Left" Click="HomeTab_Click" Margin="0,0,6,0" FontWeight="SemiBold"/>
                 <Rectangle Width="1" Height="18" Fill="{DynamicResource BorderSubtleBrush}" DockPanel.Dock="Left" Margin="2,0,8,0"/>
